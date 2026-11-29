@@ -319,7 +319,7 @@ export type Visita = {
   instituicao: string;
   numeroPessoas: number;
   observacao: string | null;
-  colaboradorId: { nome: string };
+  colaborador: { nome: string };
 };
 
 export type DadosDeVisita = {

@@ -136,7 +136,7 @@ export function Visitas() {
     {
         chave: "colaborador",
         titulo: "Registrado por",
-        renderizar: (visita) => <span className="text-15">{visita.colaboradorId.nome}</span>
+        renderizar: (visita) => <span className="text-15">{visita.colaborador.nome}</span>
     },
   ];
 

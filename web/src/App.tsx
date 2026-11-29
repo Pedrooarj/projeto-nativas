@@ -11,6 +11,7 @@ import { RotaProtegida } from "./rotas/sistema/RotaProtegida";
 import { VisaoGeral } from "./rotas/sistema/VisaoGeral";
 import { Sementes } from "./rotas/sistema/Sementes";
 import { Lotes } from "./rotas/sistema/Lotes";
+import { Visitas } from "./rotas/sistema/Visitas";
 
 export function App() {
   return (
@@ -48,10 +49,7 @@ export function App() {
             <Route
               path="visitas"
               element={
-                <EmConstrucao
-                  nome="Visitas"
-                  descricao="Registro simples de visita (data, instituição, número de pessoas) que alimenta o quarto contador do portal. Depende de GET e POST /visitas."
-                />
+                <Visitas />
               }
             />
             <Route

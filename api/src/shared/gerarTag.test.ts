@@ -25,7 +25,7 @@ describe("prefixo da etiqueta", () => {
   });
 
   it("formata o sequencial com três dígitos", () => {
-    expect(formatarEtiqueta("A", 1)).toBe("A-001");
+    expect(formatarEtiqueta("A", 1)).toBe("A-1"); // quebrado de propósito: prova da proteção da main
     expect(formatarEtiqueta("M", 45)).toBe("M-045");
     expect(formatarEtiqueta("A", 102)).toBe("A-102");
   });

@@ -1,4 +1,11 @@
-import type { Estagio, MetodoQuebra, Papel, SetorViveiro, TipoRecipiente } from "./dominio";
+import type {
+  Estagio,
+  MetodoQuebra,
+  Papel,
+  SetorViveiro,
+  TipoDestino,
+  TipoRecipiente,
+} from "./dominio";
 
 /**
  * Único lugar do front que fala com a API.
@@ -154,6 +161,22 @@ export type DadosDeEspecie = {
   usos?: string[];
 };
 
+/** Destino final do lote (RN-04). As coordenadas saem do Postgres como texto. */
+export type Destino = {
+  id: string;
+  loteId: string;
+  tipo: TipoDestino;
+  data: string;
+  quantidade: number;
+  destinoLat: string | null;
+  destinoLng: string | null;
+  localDescricao: string | null;
+  destinatario: string | null;
+  causa: string | null;
+  colaboradorId: string;
+  colaborador: { nome: string };
+};
+
 export type Lote = {
   id: string;
   tagUnica: string;
@@ -174,6 +197,41 @@ export type Lote = {
   especie: { nomeComum: string; nomeCientifico: string };
   colaborador: { nome: string };
   substrato: { nome: string };
+  destino?: Destino | null;
+};
+
+/** Cartão do quadro de lotes (GET /lotes/quadro). */
+export type LoteDoQuadro = {
+  id: string;
+  tagUnica: string;
+  estagioAtual: Estagio;
+  dataPlantio: string;
+  qtdSementes: number;
+  qtdMudasVivas: number | null;
+  tipoRecipiente: TipoRecipiente;
+  setor: SetorViveiro;
+  identificacaoFina: string | null;
+  especie: { nomeComum: string; nomeCientifico: string };
+  destino: { tipo: TipoDestino; data: string; quantidade: number } | null;
+};
+
+export type QuadroDeLotes = {
+  etapa1: LoteDoQuadro[];
+  etapa2: LoteDoQuadro[];
+  destinoFinal: LoteDoQuadro[];
+};
+
+/** Corpo de POST /lotes/:id/destino. A API exige os campos de cada tipo (RN-04). */
+export type DadosDeDestino = {
+  tipo: TipoDestino;
+  data: string;
+  quantidade: number;
+  latitude?: number;
+  longitude?: number;
+  localDescricao?: string;
+  destinatario?: string;
+  causa?: string;
+  colaboradorId: string;
 };
 
 /** Corpo de POST /lotes. A espécie não vai: a API copia da coleta (RN-05). */
@@ -246,6 +304,19 @@ export function atualizarEspecie(id: string, dados: Partial<DadosDeEspecie>) {
  */
 export function criarLote(dados: DadosDeLote) {
   return requisitar<Lote>("/lotes", { metodo: "POST", corpo: dados });
+}
+
+/** As três colunas do quadro (RN-03): etapa 1, etapa 2 e destino final. */
+export function buscarQuadro() {
+  return requisitar<QuadroDeLotes>("/lotes/quadro");
+}
+
+/**
+ * RN-04: destino, estágio FINALIZADO e histórico nascem juntos na API. Um 409
+ * traz em `detalhes.maximo` o teto de mudas do lote.
+ */
+export function registrarDestino(loteId: string, dados: DadosDeDestino) {
+  return requisitar<Lote>(`/lotes/${loteId}/destino`, { metodo: "POST", corpo: dados });
 }
 
 type EspecieDoPonto = { id: string; nomeComum: string; nomeCientifico: string };

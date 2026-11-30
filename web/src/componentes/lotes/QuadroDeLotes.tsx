@@ -17,7 +17,7 @@ import type { LoteDoQuadro, QuadroDeLotes as Quadro } from "../../lib/api";
 type Props = {
   quadro: Quadro;
   aoAvancar: (lote: LoteDoQuadro) => void;
-  aoRegistrarDestino: (lote: LoteDoQuadro) => void;
+  aoRegistrarDestino?: (lote: LoteDoQuadro) => void;
 };
 
 export function QuadroDeLotes({ quadro, aoAvancar, aoRegistrarDestino }: Props) {
@@ -105,7 +105,7 @@ export function QuadroDeLotes({ quadro, aoAvancar, aoRegistrarDestino }: Props) 
                       lote={lote}
                       aoAvancar={lote.estagioAtual === "ESTAGIO_1" ? () => aoAvancar(lote) : undefined}
                       aoRegistrarDestino={
-                        lote.estagioAtual === "ESTAGIO_1" || lote.estagioAtual === "ESTAGIO_2"
+                        lote.estagioAtual !== "FINALIZADO" && aoRegistrarDestino
                           ? () => aoRegistrarDestino(lote)
                           : undefined
                       }

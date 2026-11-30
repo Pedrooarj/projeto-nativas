@@ -1,0 +1,54 @@
+# Homologação (e base para o servidor do DCT): um endereço só, sem portas do banco e da API.
+#   cp .env.homolog.example .env.homolog   (e troque o JWT_SECRET)
+#   docker compose -p nativas-homolog -f docker-compose.homolog.yml --env-file .env.homolog up -d --build
+# O portal responde em http://localhost:${PORTA_WEB} e a API em /api/v1 no mesmo endereço.
+services:
+  banco:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-nativas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env.homolog}
+      POSTGRES_DB: ${POSTGRES_DB:-nativas}
+    volumes:
+      - dados-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nativas} -d ${POSTGRES_DB:-nativas}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-nativas}:${POSTGRES_PASSWORD}@banco:5432/${POSTGRES_DB:-nativas}?schema=public
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env.homolog}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      PORT: "3333"
+      CORS_ORIGIN: ${URL_PUBLICA:-http://localhost:8088}
+      SEED_SE_VAZIO: ${SEED_SE_VAZIO:-1}
+    depends_on:
+      banco:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3333/health >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  web:
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: /api/v1
+    restart: unless-stopped
+    ports:
+      - "${PORTA_WEB:-8088}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  dados-postgres:

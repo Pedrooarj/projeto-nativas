@@ -161,6 +161,22 @@ export type DadosDeEspecie = {
   usos?: string[];
 };
 
+/** Destino final do lote (RN-04). As coordenadas saem do Postgres como texto. */
+export type Destino = {
+  id: string;
+  loteId: string;
+  tipo: TipoDestino;
+  data: string;
+  quantidade: number;
+  destinoLat: string | null;
+  destinoLng: string | null;
+  localDescricao: string | null;
+  destinatario: string | null;
+  causa: string | null;
+  colaboradorId: string;
+  colaborador: { nome: string };
+};
+
 export type Lote = {
   id: string;
   tagUnica: string;
@@ -181,20 +197,7 @@ export type Lote = {
   especie: { nomeComum: string; nomeCientifico: string };
   colaborador: { nome: string };
   substrato: { nome: string };
-};
-
-/** Corpo de POST /lotes. A espécie não vai: a API copia da coleta (RN-05). */
-export type DadosDeLote = {
-  coletaId: string;
-  qtdSementes: number;
-  dataPlantio?: string;
-  tipoRecipiente: "TUBETE" | "SEMENTEIRA";
-  tratamentoSemente: MetodoQuebra;
-  substratoId: string;
-  setor: SetorViveiro;
-  identificacaoFina?: string;
-  qtdMudasVivas?: number;
-  colaboradorId: string;
+  destino?: Destino | null;
 };
 
 /** Cartão do quadro de lotes (GET /lotes/quadro). */
@@ -212,11 +215,37 @@ export type LoteDoQuadro = {
   destino: { tipo: TipoDestino; data: string; quantidade: number } | null;
 };
 
-/** As três colunas do quadro (RN-03): etapa 1, etapa 2 e destino final. */
 export type QuadroDeLotes = {
   etapa1: LoteDoQuadro[];
   etapa2: LoteDoQuadro[];
   destinoFinal: LoteDoQuadro[];
+};
+
+/** Corpo de POST /lotes/:id/destino. A API exige os campos de cada tipo (RN-04). */
+export type DadosDeDestino = {
+  tipo: TipoDestino;
+  data: string;
+  quantidade: number;
+  latitude?: number;
+  longitude?: number;
+  localDescricao?: string;
+  destinatario?: string;
+  causa?: string;
+  colaboradorId: string;
+};
+
+/** Corpo de POST /lotes. A espécie não vai: a API copia da coleta (RN-05). */
+export type DadosDeLote = {
+  coletaId: string;
+  qtdSementes: number;
+  dataPlantio?: string;
+  tipoRecipiente: "TUBETE" | "SEMENTEIRA";
+  tratamentoSemente: MetodoQuebra;
+  substratoId: string;
+  setor: SetorViveiro;
+  identificacaoFina?: string;
+  qtdMudasVivas?: number;
+  colaboradorId: string;
 };
 
 /** Corpo de POST /lotes/:id/transicao (RN-03). O lote só avança para a etapa 2. */
@@ -293,12 +322,12 @@ export function buscarQuadro() {
   return requisitar<QuadroDeLotes>("/lotes/quadro");
 }
 
-/**
- * RN-03: a transição atualiza recipiente e setor e grava a linha do histórico
- * na mesma transação. A API responde 409 para tentativa de voltar ou repetir.
- */
 export function registrarTransicao(loteId: string, dados: DadosDeTransicao) {
   return requisitar<Lote>(`/lotes/${loteId}/transicao`, { metodo: "POST", corpo: dados });
+}
+
+export function registrarDestino(loteId: string, dados: DadosDeDestino) {
+  return requisitar<Lote>(`/lotes/${loteId}/destino`, { metodo: "POST", corpo: dados });
 }
 
 type EspecieDoPonto = { id: string; nomeComum: string; nomeCientifico: string };

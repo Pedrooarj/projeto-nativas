@@ -7,12 +7,13 @@ import { Toast } from "../../componentes/ui/Toast";
 import {
   criarColeta,
   ErroDaApi,
-  listarColaboradores, 
+  listarColaboradores,
   listarColetas,
   listarEspecies,
   type Coleta,
   type DadosDeColeta,
 } from "../../lib/api";
+import { formatarData, hojeLocal } from "../../lib/datas";
 
 type FormularioDeColeta = {
   especieId: string;
@@ -26,11 +27,6 @@ type FormularioDeColeta = {
 
 type OpcaoDeEspecie = { id: string; nomeComum: string; nomeCientifico: string };
 type OpcaoDeColaborador = { id: string; nome: string };
-
-/** Data de hoje no fuso local, no formato "YYYY-MM-DD" */
-function hojeLocal(): string {
-  return new Date().toLocaleDateString("en-CA");
-}
 
 function formularioInicial(colaboradorId: string): FormularioDeColeta {
   return {
@@ -417,12 +413,6 @@ export function Sementes() {
       {aviso ? <Toast mensagem={aviso} aoFechar={() => setAviso(null)} /> : null}
     </div>
   );
-}
-
-/** "2026-10-13T00:00:00.000Z" → "13/10/2026" (sem passar por Date, para não deslocar o dia por fuso). */
-function formatarData(iso: string): string {
-  const [ano, mes, dia] = iso.slice(0, 10).split("-");
-  return `${dia}/${mes}/${ano}`;
 }
 
 /** Junta a mensagem da API com os detalhes campo a campo, quando houver. */

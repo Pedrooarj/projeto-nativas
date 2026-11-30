@@ -25,6 +25,7 @@ ser questionado sobre qualquer trecho nas apresentações.
 | 2 | Claude Code (Fable 5.2) | Na API, `GET /publico/especies`, `GET /publico/especies/:id` (números da RN-08) e `GET /publico/mapa` (RN-04), com os testes commitados antes da implementação. No portal, os pinos do mapa (história #9), que é da trilha do PO. As telas do acervo e da página da espécie continuam com a equipe (#43 e #8) | Pedro |
 | 2 | Claude Code (Opus 5.5) | Em 23/11, etapa de lint no CI (ESLint em `lint/`, sem alterar código da equipe) e rascunhos em `docs/rascunhos/`: script de métricas com dados do git e da API do GitHub, métricas DORA, fluxo de valor, opções de licença e esqueleto da retrospectiva 02. Os campos de opinião, causas e ações da retrospectiva ficaram em branco para o time, e a licença não foi escolhida pela ferramenta | Pedro |
 | 2 | Claude Code (Sonnet 5.5) | Usado em 27/11 para fazer a revisão do código antes de subir o PR | Chistian |
+| 2 | Claude Code (Opus 5.5) | Em 30/11: revisão comentada dos PRs #58 e #59 (conflito entre os dois e estado duplicado do quadro), resolução do conflito no ramo do #58 com build testado, PR de prova #60, e a versão final de `metricas-02.md`, `fluxo-de-valor.md` e `retrospectiva-02.md` a partir dos rascunhos de 23/11 e do script de métricas. As telas de #5, #6, #8 e #10 são da equipe | Pedro |
 
 > Os fluxos centrais do produto — coletas, lotes, quadro, transições, destino final,
 > acervo público e mapa — estão **reservados à equipe** e serão implementados pelos

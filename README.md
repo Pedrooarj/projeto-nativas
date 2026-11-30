@@ -1,4 +1,4 @@
-,# Projeto Nativas — Natureza viva e forte
+# Projeto Nativas — Natureza viva e forte
 
 > **DIM0510 Processos de Software · UFRN/DIMAp · 2026.2 — Equipe Nativas**
 >
@@ -9,7 +9,8 @@
 > | Chistian Daniel Pereira da Silva | 20230053030 | [@ChisSilva](https://github.com/ChisSilva) | Desenvolvedor · portal e acervo |
 >
 > **Coorte de apresentação:** B (online) · **Sem integração** com outra disciplina.
-> **Proposta:** [docs/proposta.md](docs/proposta.md) · **Quadro:** [GitHub Projects](https://github.com/users/Pedrooarj/projects/1/views/1) · **Vídeo da Sprint 0:** *([link](https://youtu.be/6P3KEEPGU-g))* · **Vídeo da Sprint 1:** *(https://youtu.be/e5Mjlejcowc?is=8iDVBfgr6tC6yypO)*
+> **Proposta:** [docs/proposta.md](docs/proposta.md) · **Quadro:** [GitHub Projects](https://github.com/users/Pedrooarj/projects/1/views/1) · **Vídeo da Sprint 0:** *([link](https://youtu.be/6P3KEEPGU-g))* · **Vídeo da Sprint 1:** <https://youtu.be/e5Mjlejcowc>
+> **Vídeo da Sprint 2 (final):** *(link do vídeo, não listado no YouTube)* · **Licença:** [MIT](LICENSE)
 > **Protótipo (fonte da verdade visual):** [Claude Design](https://claude.ai/code/artifact/cb3adc0e-a497-46ff-adb0-380014f34c28) · **Uso de IA:** [docs/uso-de-ia.md](docs/uso-de-ia.md)
 
 Plataforma web do Projeto Nativas, projeto de extensão do CERES/UFRN em Caicó-RN
@@ -24,8 +25,12 @@ login, registra coletas, lotes de mudas, o acompanhamento do crescimento e o
 destino final de cada lote. O que a equipe registra no viveiro é o que aparece no
 portal, sem planilha intermediária e sem ninguém atualizando o site à mão.
 
-> Este repositório é o **esqueleto** do projeto: a estrutura, alguns fluxos de
-> referência e a documentação. O que a equipe ainda vai construir está listado em
+> **Estado em 30/11/2026 (entrega final da disciplina):** o MVP funciona de ponta a
+> ponta. No portal: página inicial com os contadores, acervo com busca e filtro,
+> página de cada espécie com os números do projeto e mapa dos plantios. No sistema
+> do viveiro: coletas com saldo de sementes, lotes com etiqueta única, quadro de
+> lotes por etapa com transição (recipiente e setor), destino final (plantio,
+> doação ou perda) e registro de visitas. O que ficou fora do MVP está em
 > [docs/escopo.md](docs/escopo.md).
 
 ## Pré-requisitos
@@ -50,6 +55,12 @@ Sobem quatro contêineres, nesta ordem, cada um esperando o anterior ficar saud�
 o banco, a API (aplica as migrações e, com o banco vazio, cria os dados de
 exemplo do seed), o portal em <http://localhost:4173> e o Adminer em
 <http://localhost:8080>. A API responde em <http://localhost:3333/health>.
+
+**O que esperar:** na primeira vez, o build leva cerca de 1 a 2 minutos (69 s numa
+cópia limpa em 30/11). Depois, abra <http://localhost:4173> para o portal e
+<http://localhost:4173/sistema/login> para o sistema do viveiro, com uma das contas
+de exemplo da seção [Entrar no sistema](#4-entrar-no-sistema). Para parar:
+`docker compose down` (os dados ficam no volume; `docker compose down -v` apaga).
 
 ## Subindo o projeto para desenvolver
 
@@ -163,6 +174,9 @@ nativas/
   definição de pronto
 - [docs/aprendendo-react.md](docs/aprendendo-react.md) — trilha prática de React
   usando os arquivos deste repositório
+- [docs/metricas-02.md](docs/metricas-02.md), [docs/fluxo-de-valor.md](docs/fluxo-de-valor.md)
+  e [docs/retrospectiva-02.md](docs/retrospectiva-02.md): entrega final da Sprint 2;
+  números reproduzíveis com `node docs/metricas/metricas-entrega.mjs`
 
 ## Entregas por sprint
 
@@ -181,8 +195,18 @@ Checklist da disciplina ([RUBRICAS.md](https://github.com/fmarquesfilho/processo
 - [x] Kanban com políticas de coluna e WIP (3 em progresso, 2 em revisão) descritos na `proposta.md` §5 e no quadro
 - [x] Prática XP com evidência: TDD na API, commit `test(...)` antes de `feat(...)` nos PRs #33, #34 e #37; revisão de código com aprovação de outro integrante e `main` protegida (#31)
 - [x] Métricas de fluxo em [docs/metricas-sprint-1.md](docs/metricas-sprint-1.md)
-- [ ] `docs/retrospectiva-01.md` com fatos, causas e ações com responsável e prazo (#28)
-- [ ] Vídeo de 5 minutos, roteiro em [docs/roteiro-video-sprint-1.md](docs/roteiro-video-sprint-1.md) (#29)
+- [x] Retrospectiva em [docs/retrospectiva-sprint-1.md](docs/retrospectiva-sprint-1.md), com fatos, causas e ações com responsável e prazo (#28)
+- [x] Vídeo de 5 minutos: <https://youtu.be/e5Mjlejcowc>, roteiro em [docs/roteiro-video-sprint-1.md](docs/roteiro-video-sprint-1.md) (#29)
+
+### Sprint 2 (entrega final em 30/11)
+
+- [x] CI verde com lint, testes e build em todo push e PR ([.github/workflows/ci.yml](.github/workflows/ci.yml)); `main` protegida com PR, 1 aprovação e os checks obrigatórios, valendo para administradores. Prova do bloqueio: PR [#60](https://github.com/Pedrooarj/projeto-nativas/pull/60), que quebra um teste de propósito e não pode ser mesclado
+- [x] Dockerfile da API e do portal e [docker-compose.yml](docker-compose.yml) com health checks e `depends_on: service_healthy`: `docker compose up` sobe do zero
+- [x] Métricas DORA em [docs/metricas-02.md](docs/metricas-02.md): definição de implantação, 4 métricas com os comandos, o período, a distribuição e a interpretação
+- [x] Fluxo de valor em [docs/fluxo-de-valor.md](docs/fluxo-de-valor.md): diagrama, tempos por etapa de 4 itens com a fonte, eficiência de fluxo, 2 gargalos com número e a melhoria testada (0 de 3 → 8 de 8 PRs revisados em até 24 h)
+- [x] MVP de ponta a ponta; este README roda o projeto em menos de 10 minutos; licença [MIT](LICENSE) ([escolha em docs/licenca.md](docs/licenca.md))
+- [x] [docs/retrospectiva-02.md](docs/retrospectiva-02.md) com as ações da retrospectiva 01 conferidas, a evolução com dados e o uso de IA avaliado
+- [ ] Vídeo de 5 minutos, roteiro em [docs/roteiro-video-sprint-2.md](docs/roteiro-video-sprint-2.md)
 
 ## Se der errado
 
@@ -193,3 +217,10 @@ Checklist da disciplina ([RUBRICAS.md](https://github.com/fmarquesfilho/processo
 | `Variáveis de ambiente inválidas ou ausentes` | faltou o `cp .env.example .env` dentro de `api/` |
 | Contadores do portal em `—` | a API não está no ar, ou o `VITE_API_URL` do `web/.env.local` aponta para o lugar errado |
 | `npm test` falhando na conexão | os testes usam o banco de verdade: suba o Docker e rode as migrations antes |
+
+## Licença
+
+O código está sob a licença [MIT](LICENSE). Ela cobre só o código: a marca, os logos,
+as fontes, as fotos, os textos e os dados das espécies seguem com os seus titulares.
+As dependências mantêm as próprias licenças; o portal usa o `react-leaflet`, sob a
+Hippocratic 2.1. Detalhes em [docs/licenca.md](docs/licenca.md).

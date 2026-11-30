@@ -1,9 +1,9 @@
-// Calcula as métricas de docs/rascunhos/metricas-dora.md, fluxo-de-valor.md e retrospectiva-02.md.
+// Calcula as métricas de docs/metricas-02.md, docs/fluxo-de-valor.md e docs/retrospectiva-02.md.
 // Só lê: todas as consultas são GET pelo gh. Não precisa de dependência nem de git fetch.
 //
 // Uso, com o gh autenticado:
-//   node docs/rascunhos/metricas-entrega.mjs
-//   node docs/rascunhos/metricas-entrega.mjs --ate=2026-11-30T23:59:00-03:00
+//   node docs/metricas/metricas-entrega.mjs
+//   node docs/metricas/metricas-entrega.mjs --ate=2026-11-30T23:59:00-03:00
 
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";

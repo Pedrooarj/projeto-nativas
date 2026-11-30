@@ -16,3 +16,5 @@ web/public/fonts/*.otf
 web/public/fonts/*.ttf
 web/public/fonts/*.woff
 web/public/fonts/*.woff2
+.env.homolog
+credenciais-homolog.local.txt

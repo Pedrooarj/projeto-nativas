@@ -322,6 +322,10 @@ export function buscarQuadro() {
   return requisitar<QuadroDeLotes>("/lotes/quadro");
 }
 
+export function registrarTransicao(loteId: string, dados: DadosDeTransicao) {
+  return requisitar<Lote>(`/lotes/${loteId}/transicao`, { metodo: "POST", corpo: dados });
+}
+
 export function registrarDestino(loteId: string, dados: DadosDeDestino) {
   return requisitar<Lote>(`/lotes/${loteId}/destino`, { metodo: "POST", corpo: dados });
 }

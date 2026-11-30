@@ -5,8 +5,6 @@ import { Botao } from "../../componentes/ui/Botao";
 import { Campo } from "../../componentes/ui/Campo";
 import { Toast } from "../../componentes/ui/Toast";
 import { ModalDestino } from "../../componentes/lotes/ModalDestino";
-import { Badge } from "../../componentes/ui/Badge";
-import { Card } from "../../componentes/ui/Card";
 import {
   buscarQuadro,
   criarLote,
@@ -101,9 +99,6 @@ export function Lotes() {
       .then(setQuadro)
       .catch((problema: ErroDaApi) => setErroDaLista(problema.message));
   }
-  // Lotes que ainda estão no viveiro.
-  const [lotesNoViveiro, setLotesNoViveiro] = useState<LoteDoQuadro[]>([]);
-  const [erroDoQuadro, setErroDoQuadro] = useState<string | null>(null);
   const [loteParaDestino, setLoteParaDestino] = useState<LoteDoQuadro | null>(null);
   const [confirmacaoDeDestino, setConfirmacaoDeDestino] = useState<{
     lote: Lote;
@@ -117,28 +112,12 @@ export function Lotes() {
     listarColaboradores().then(setColaboradores).catch(tratarErro);
     listarSubstratos().then(setSubstratos).catch(tratarErro);
     carregarQuadro();
-
-    buscarQuadro()
-      .then((quadro) => setLotesNoViveiro([...quadro.etapa1, ...quadro.etapa2]))
-      .catch((problema: ErroDaApi) => setErroDoQuadro(problema.message));
   }, []);
-
-  async function recarregarQuadro() {
-    try {
-      const quadro = await buscarQuadro();
-      setLotesNoViveiro([...quadro.etapa1, ...quadro.etapa2]);
-      setErroDoQuadro(null);
-    } catch (problema) {
-      setErroDoQuadro(
-        problema instanceof ErroDaApi ? problema.message : "Não consegui carregar os lotes.",
-      );
-    }
-  }
 
   function concluirDestino(loteAtualizado: Lote, tipo: TipoDestino) {
     setLoteParaDestino(null);
     setConfirmacaoDeDestino({ lote: loteAtualizado, tipo });
-    void recarregarQuadro();
+    carregarQuadro();
   }
 
   function registrarOutro() {
@@ -183,7 +162,6 @@ export function Lotes() {
       listarColetas()
         .then(setColetas)
         .catch((problema: ErroDaApi) => setErroDaLista(problema.message));
-      void recarregarQuadro();
     } catch (problema) {
       setErroDoFormulario(mensagemDeErro(problema));
     } finally {
@@ -231,7 +209,11 @@ export function Lotes() {
 
         <div className="mt-4">
           {quadro ? (
-            <QuadroDeLotes quadro={quadro} aoAvancar={aoAvancarLote} />
+            <QuadroDeLotes
+              quadro={quadro}
+              aoAvancar={aoAvancarLote}
+              aoRegistrarDestino={setLoteParaDestino}
+            />
           ) : (
             <p className="rounded-cartao border border-dashed border-bordaForte bg-white px-4 py-5 text-14 text-cinza">
               Carregando o quadro...
@@ -253,42 +235,6 @@ export function Lotes() {
           aoFechar={() => setConfirmacaoDeDestino(null)}
         />
       ) : null}
-
-      <section className="mt-8">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <p className="rotulo">Destino final</p>
-            <h2 className="mt-2 text-24">Lotes no viveiro</h2>
-          </div>
-          <p className="text-13 text-cinza">
-            {lotesNoViveiro.length} lote(s) aguardando destino
-          </p>
-        </div>
-
-        {erroDoQuadro ? (
-          <p className="mt-4 rounded-campo bg-madeiraTint px-4 py-3 text-15 text-madeira">
-            {erroDoQuadro}
-          </p>
-        ) : null}
-
-        {lotesNoViveiro.length === 0 ? (
-          <p className="mt-4 rounded-cartao border border-dashed border-bordaForte bg-white px-5 py-6 text-15 text-cinza">
-            Nenhum lote no viveiro. Quando um lote chega à etapa 1 ou 2, ele aparece aqui para
-            receber o destino final.
-          </p>
-        ) : (
-          <ul className="mt-4 grid gap-4 sistema:grid-cols-2">
-            {lotesNoViveiro.map((lote) => (
-              <li key={lote.id}>
-                <CartaoDeLote
-                  lote={lote}
-                  aoRegistrarDestino={() => setLoteParaDestino(lote)}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
 
       <div className="mt-10 max-w-[520px]">
         <p className="rotulo">Novo lote</p>
@@ -516,44 +462,10 @@ export function Lotes() {
           colaboradores={colaboradores}
           aoFechar={() => setLoteParaDestino(null)}
           aoConcluir={concluirDestino}
+          aoConflito={carregarQuadro}
         />
       ) : null}
     </div>
-  );
-}
-
-function CartaoDeLote({
-  lote,
-  aoRegistrarDestino,
-}: {
-  lote: LoteDoQuadro;
-  aoRegistrarDestino: () => void;
-}) {
-  const mudas = lote.qtdMudasVivas ?? lote.qtdSementes;
-  const etapa = lote.estagioAtual === "ESTAGIO_1" ? "Etapa 1" : "Etapa 2";
-
-  return (
-    <Card className="flex h-full flex-col justify-between gap-4">
-      <div>
-        <div className="flex items-start justify-between gap-3">
-          <p className="font-mono text-18 text-verdeEscuro">{lote.tagUnica}</p>
-          <Badge cor={lote.estagioAtual === "ESTAGIO_1" ? "broto" : "verde"}>{etapa}</Badge>
-        </div>
-
-        <p className="mt-2 text-16 text-tinta">{lote.especie.nomeComum}</p>
-        <p className="mt-1 text-14 text-cinza">
-          {mudas} mudas · {rotuloSetor[lote.setor]} · {rotuloRecipiente[lote.tipoRecipiente]}
-        </p>
-
-        {lote.identificacaoFina ? (
-          <p className="mt-1 text-13 text-cinzaMeta">{lote.identificacaoFina}</p>
-        ) : null}
-      </div>
-
-      <Botao variante="secundario" larguraTotal onClick={aoRegistrarDestino}>
-        Registrar destino
-      </Botao>
-    </Card>
   );
 }
 

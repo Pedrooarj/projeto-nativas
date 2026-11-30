@@ -28,6 +28,7 @@ type Props = {
   colaboradores: Colaborador[];
   aoFechar: () => void;
   aoConcluir: (loteAtualizado: Lote, tipo: TipoDestino) => void;
+  aoConflito?: () => void;
 };
 
 type FormularioDeDestino = {
@@ -69,7 +70,13 @@ const rotuloDoCampo: Record<string, string> = {
   colaboradorId: "Quem está registrando",
 };
 
-export function ModalDestino({ lote, colaboradores, aoFechar, aoConcluir }: Props) {
+export function ModalDestino({
+  lote,
+  colaboradores,
+  aoFechar,
+  aoConcluir,
+  aoConflito,
+}: Props) {
   const maximo = lote.qtdMudasVivas ?? lote.qtdSementes;
   const dataDoPlantio = lote.dataPlantio.slice(0, 10);
   const hoje = hojeLocal();
@@ -150,6 +157,7 @@ export function ModalDestino({ lote, colaboradores, aoFechar, aoConcluir }: Prop
       const loteAtualizado = await registrarDestino(lote.id, dados);
       aoConcluir(loteAtualizado, tipo);
     } catch (problema) {
+      if (problema instanceof ErroDaApi && problema.status === 409) aoConflito?.();
       setErro(mensagemDeErro(problema));
     } finally {
       setSalvando(false);

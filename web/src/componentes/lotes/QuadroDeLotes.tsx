@@ -17,9 +17,10 @@ import type { LoteDoQuadro, QuadroDeLotes as Quadro } from "../../lib/api";
 type Props = {
   quadro: Quadro;
   aoAvancar: (lote: LoteDoQuadro) => void;
+  aoRegistrarDestino: (lote: LoteDoQuadro) => void;
 };
 
-export function QuadroDeLotes({ quadro, aoAvancar }: Props) {
+export function QuadroDeLotes({ quadro, aoAvancar, aoRegistrarDestino }: Props) {
   const rolagem = useRef<HTMLDivElement>(null);
   const [colunaAtiva, setColunaAtiva] = useState(0);
 
@@ -103,6 +104,11 @@ export function QuadroDeLotes({ quadro, aoAvancar }: Props) {
                     <CartaoDoLote
                       lote={lote}
                       aoAvancar={lote.estagioAtual === "ESTAGIO_1" ? () => aoAvancar(lote) : undefined}
+                      aoRegistrarDestino={
+                        lote.estagioAtual === "ESTAGIO_1" || lote.estagioAtual === "ESTAGIO_2"
+                          ? () => aoRegistrarDestino(lote)
+                          : undefined
+                      }
                     />
                   </li>
                 ))
@@ -132,9 +138,11 @@ export function QuadroDeLotes({ quadro, aoAvancar }: Props) {
 function CartaoDoLote({
   lote,
   aoAvancar,
+  aoRegistrarDestino,
 }: {
   lote: LoteDoQuadro;
   aoAvancar?: () => void;
+  aoRegistrarDestino?: () => void;
 }) {
   const quantidade = lote.qtdMudasVivas ?? lote.qtdSementes;
   const contagem = lote.qtdMudasVivas !== null ? "mudas vivas" : "sementes";
@@ -164,10 +172,19 @@ function CartaoDoLote({
         ) : null}
       </div>
 
-      {aoAvancar ? (
-        <Botao variante="secundario" larguraTotal onClick={aoAvancar}>
-          Avançar para Etapa 2
-        </Botao>
+      {aoAvancar || aoRegistrarDestino ? (
+        <div className="flex flex-col gap-2">
+          {aoAvancar ? (
+            <Botao variante="secundario" larguraTotal onClick={aoAvancar}>
+              Avançar para Etapa 2
+            </Botao>
+          ) : null}
+          {aoRegistrarDestino ? (
+            <Botao variante="secundario" larguraTotal onClick={aoRegistrarDestino}>
+              Registrar destino
+            </Botao>
+          ) : null}
+        </div>
       ) : null}
     </Card>
   );

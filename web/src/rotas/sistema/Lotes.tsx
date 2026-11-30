@@ -88,13 +88,17 @@ export function Lotes() {
   const [confirmacao, setConfirmacao] = useState<Lote | null>(null);
 
   const [quadro, setQuadro] = useState<Quadro | null>(null);
+  const [erroDoQuadro, setErroDoQuadro] = useState<string | null>(null);
   const [loteEmTransicao, setLoteEmTransicao] = useState<LoteDoQuadro | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
 
   function carregarQuadro() {
     buscarQuadro()
-      .then(setQuadro)
-      .catch((problema: ErroDaApi) => setErroDaLista(problema.message));
+      .then((quadro) => {
+        setQuadro(quadro);
+        setErroDoQuadro(null);
+      })
+      .catch((problema: ErroDaApi) => setErroDoQuadro(problema.message));
   }
 
   useEffect(() => {
@@ -194,9 +198,15 @@ export function Lotes() {
         </p>
 
         <div className="mt-4">
+          {erroDoQuadro ? (
+            <p role="alert" className="mb-4 rounded-campo bg-madeiraTint px-4 py-3 text-15 text-madeira">
+              {erroDoQuadro}
+            </p>
+          ) : null}
+
           {quadro ? (
             <QuadroDeLotes quadro={quadro} aoAvancar={aoAvancarLote} />
-          ) : (
+          ) : erroDoQuadro ? null : (
             <p className="rounded-cartao border border-dashed border-bordaForte bg-white px-4 py-5 text-14 text-cinza">
               Carregando o quadro...
             </p>

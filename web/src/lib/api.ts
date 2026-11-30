@@ -312,3 +312,28 @@ export type EspecieDoAcervo = Pick<
 export function listarEspeciesPublicas() {
   return requisitar<EspecieDoAcervo[]>("/publico/especies");
 }
+
+export type Visita = {
+  id: string;
+  data: string;
+  instituicao: string;
+  numeroPessoas: number;
+  observacao: string | null;
+  colaborador: { nome: string };
+};
+
+export type DadosDeVisita = {
+  data?: string;
+  instituicao: string;
+  numeroPessoas: number;
+  observacao?: string;
+  colaboradorId: string;
+};
+
+export function listarVisitas() {
+  return requisitar<Visita[]>("/visitas");
+}
+
+export function criarVisita(dados: DadosDeVisita) {
+  return requisitar<Visita>("/visitas", { metodo: "POST", corpo: dados });
+}

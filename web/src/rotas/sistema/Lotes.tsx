@@ -4,6 +4,9 @@ import { QuadroDeLotes } from "../../componentes/lotes/QuadroDeLotes";
 import { Botao } from "../../componentes/ui/Botao";
 import { Campo } from "../../componentes/ui/Campo";
 import { Toast } from "../../componentes/ui/Toast";
+import { ModalDestino } from "../../componentes/lotes/ModalDestino";
+import { Badge } from "../../componentes/ui/Badge";
+import { Card } from "../../componentes/ui/Card";
 import {
   buscarQuadro,
   criarLote,
@@ -25,14 +28,16 @@ import {
   rotuloMetodoQuebra,
   rotuloRecipiente,
   rotuloSetor,
+  rotuloTipoDestino,
   type MetodoQuebra,
   type SetorViveiro,
+  type TipoDestino,
   type TipoRecipiente,
 } from "../../lib/dominio";
 
 /**
- * Cadastro de lote com etiqueta automática.
- * As regras (RN-01, RN-02, RN-03, RN-05) são validadas na API; a tela só repassa a mensagem.
+ * Cadastro de lote com etiqueta automática e registro do destino final (RN-04).
+ * As regras são validadas na API; a tela só repassa a mensagem.
  */
 
 type FormularioDeLote = {
@@ -96,6 +101,14 @@ export function Lotes() {
       .then(setQuadro)
       .catch((problema: ErroDaApi) => setErroDaLista(problema.message));
   }
+  // Lotes que ainda estão no viveiro.
+  const [lotesNoViveiro, setLotesNoViveiro] = useState<LoteDoQuadro[]>([]);
+  const [erroDoQuadro, setErroDoQuadro] = useState<string | null>(null);
+  const [loteParaDestino, setLoteParaDestino] = useState<LoteDoQuadro | null>(null);
+  const [confirmacaoDeDestino, setConfirmacaoDeDestino] = useState<{
+    lote: Lote;
+    tipo: TipoDestino;
+  } | null>(null);
 
   useEffect(() => {
     const tratarErro = (problema: ErroDaApi) => setErroDaLista(problema.message);
@@ -104,7 +117,29 @@ export function Lotes() {
     listarColaboradores().then(setColaboradores).catch(tratarErro);
     listarSubstratos().then(setSubstratos).catch(tratarErro);
     carregarQuadro();
+
+    buscarQuadro()
+      .then((quadro) => setLotesNoViveiro([...quadro.etapa1, ...quadro.etapa2]))
+      .catch((problema: ErroDaApi) => setErroDoQuadro(problema.message));
   }, []);
+
+  async function recarregarQuadro() {
+    try {
+      const quadro = await buscarQuadro();
+      setLotesNoViveiro([...quadro.etapa1, ...quadro.etapa2]);
+      setErroDoQuadro(null);
+    } catch (problema) {
+      setErroDoQuadro(
+        problema instanceof ErroDaApi ? problema.message : "Não consegui carregar os lotes.",
+      );
+    }
+  }
+
+  function concluirDestino(loteAtualizado: Lote, tipo: TipoDestino) {
+    setLoteParaDestino(null);
+    setConfirmacaoDeDestino({ lote: loteAtualizado, tipo });
+    void recarregarQuadro();
+  }
 
   function registrarOutro() {
     setConfirmacao(null);
@@ -144,10 +179,11 @@ export function Lotes() {
       setConfirmacao(lote);
       carregarQuadro();
 
-      // O saldo da coleta mudou: atualiza em segundo plano para o próximo cadastro.
+      // O saldo da coleta mudou e há um lote novo no viveiro: atualiza em segundo plano.
       listarColetas()
         .then(setColetas)
         .catch((problema: ErroDaApi) => setErroDaLista(problema.message));
+      void recarregarQuadro();
     } catch (problema) {
       setErroDoFormulario(mensagemDeErro(problema));
     } finally {
@@ -176,8 +212,8 @@ export function Lotes() {
         <p className="rotulo">Sistema do viveiro</p>
         <h1 className="mt-3 text-30">Lotes</h1>
         <p className="mt-2 max-w-[60ch] text-15 text-cinza">
-          Acompanhe onde cada lote está e avance a etapa quando a muda mudar de recipiente e de
-          setor. Para começar um lote novo, cadastre a partir de uma coleta.
+          Acompanhe os lotes que estão no viveiro e registre o destino final de cada um. Para
+          começar um lote novo, escolha a coleta de origem.
         </p>
       </div>
 
@@ -209,6 +245,58 @@ export function Lotes() {
           <h2 className="text-22">Cadastrar lote</h2>
         </section>
       ) : null}
+
+      {confirmacaoDeDestino ? (
+        <ConfirmacaoDeDestino
+          lote={confirmacaoDeDestino.lote}
+          tipo={confirmacaoDeDestino.tipo}
+          aoFechar={() => setConfirmacaoDeDestino(null)}
+        />
+      ) : null}
+
+      <section className="mt-8">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p className="rotulo">Destino final</p>
+            <h2 className="mt-2 text-24">Lotes no viveiro</h2>
+          </div>
+          <p className="text-13 text-cinza">
+            {lotesNoViveiro.length} lote(s) aguardando destino
+          </p>
+        </div>
+
+        {erroDoQuadro ? (
+          <p className="mt-4 rounded-campo bg-madeiraTint px-4 py-3 text-15 text-madeira">
+            {erroDoQuadro}
+          </p>
+        ) : null}
+
+        {lotesNoViveiro.length === 0 ? (
+          <p className="mt-4 rounded-cartao border border-dashed border-bordaForte bg-white px-5 py-6 text-15 text-cinza">
+            Nenhum lote no viveiro. Quando um lote chega à etapa 1 ou 2, ele aparece aqui para
+            receber o destino final.
+          </p>
+        ) : (
+          <ul className="mt-4 grid gap-4 sistema:grid-cols-2">
+            {lotesNoViveiro.map((lote) => (
+              <li key={lote.id}>
+                <CartaoDeLote
+                  lote={lote}
+                  aoRegistrarDestino={() => setLoteParaDestino(lote)}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <div className="mt-10 max-w-[520px]">
+        <p className="rotulo">Novo lote</p>
+        <h2 className="mt-2 text-24">Cadastrar lote</h2>
+        <p className="mt-2 text-15 text-cinza">
+          Ao salvar, o sistema gera a etiqueta que vai na plaqueta da bandeja.
+        </p>
+      </div>
 
       {confirmacao ? (
         <div role="status" className="mt-8 max-w-[520px] rounded-campo bg-azulTint px-5 py-5 text-azul">
@@ -421,6 +509,127 @@ export function Lotes() {
       ) : null}
 
       {aviso ? <Toast mensagem={aviso} aoFechar={() => setAviso(null)} /> : null}
+        
+      {loteParaDestino ? (
+        <ModalDestino
+          lote={loteParaDestino}
+          colaboradores={colaboradores}
+          aoFechar={() => setLoteParaDestino(null)}
+          aoConcluir={concluirDestino}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function CartaoDeLote({
+  lote,
+  aoRegistrarDestino,
+}: {
+  lote: LoteDoQuadro;
+  aoRegistrarDestino: () => void;
+}) {
+  const mudas = lote.qtdMudasVivas ?? lote.qtdSementes;
+  const etapa = lote.estagioAtual === "ESTAGIO_1" ? "Etapa 1" : "Etapa 2";
+
+  return (
+    <Card className="flex h-full flex-col justify-between gap-4">
+      <div>
+        <div className="flex items-start justify-between gap-3">
+          <p className="font-mono text-18 text-verdeEscuro">{lote.tagUnica}</p>
+          <Badge cor={lote.estagioAtual === "ESTAGIO_1" ? "broto" : "verde"}>{etapa}</Badge>
+        </div>
+
+        <p className="mt-2 text-16 text-tinta">{lote.especie.nomeComum}</p>
+        <p className="mt-1 text-14 text-cinza">
+          {mudas} mudas · {rotuloSetor[lote.setor]} · {rotuloRecipiente[lote.tipoRecipiente]}
+        </p>
+
+        {lote.identificacaoFina ? (
+          <p className="mt-1 text-13 text-cinzaMeta">{lote.identificacaoFina}</p>
+        ) : null}
+      </div>
+
+      <Botao variante="secundario" larguraTotal onClick={aoRegistrarDestino}>
+        Registrar destino
+      </Botao>
+    </Card>
+  );
+}
+
+function ConfirmacaoDeDestino({
+  lote,
+  tipo,
+  aoFechar,
+}: {
+  lote: Lote;
+  tipo: TipoDestino;
+  aoFechar: () => void;
+}) {
+  const destino = lote.destino;
+  const ehPlantio = tipo === "PLANTIO_DEFINITIVO";
+
+  return (
+    <div
+      role="status"
+      className={[
+        "mt-8 max-w-[520px] rounded-campo px-5 py-5",
+        // O azul é o acento de georreferenciamento: só o plantio definitivo o usa.
+        ehPlantio ? "bg-azulTint text-azul" : "bg-broto text-verdeEscuro",
+      ].join(" ")}
+    >
+      <p className="font-mono text-11 uppercase tracking-rotulo">{rotuloTipoDestino[tipo]}</p>
+
+      <p className="mt-2 text-15">
+        {ehPlantio
+          ? `Destino do lote ${lote.tagUnica} registrado. O lote está finalizado e o plantio já aparece no contador público e no mapa.`
+          : `Destino do lote ${lote.tagUnica} registrado. O lote está finalizado.`}
+      </p>
+
+      {destino ? (
+        <dl className="mt-4 flex flex-col gap-1 text-14">
+          <div>
+            <dt className="inline">Data: </dt>
+            <dd className="inline">{formatarData(destino.data)}</dd>
+          </div>
+          <div>
+            <dt className="inline">Quantidade: </dt>
+            <dd className="inline">{destino.quantidade} mudas</dd>
+          </div>
+          {destino.localDescricao ? (
+            <div>
+              <dt className="inline">Local: </dt>
+              <dd className="inline">{destino.localDescricao}</dd>
+            </div>
+          ) : null}
+          {destino.destinoLat && destino.destinoLng ? (
+            <div>
+              <dt className="inline">Coordenadas: </dt>
+              <dd className="inline font-mono">
+                {destino.destinoLat}, {destino.destinoLng}
+              </dd>
+            </div>
+          ) : null}
+          {destino.destinatario ? (
+            <div>
+              <dt className="inline">Destinatário: </dt>
+              <dd className="inline">{destino.destinatario}</dd>
+            </div>
+          ) : null}
+          {destino.causa ? (
+            <div>
+              <dt className="inline">Causa: </dt>
+              <dd className="inline">{destino.causa}</dd>
+            </div>
+          ) : null}
+        </dl>
+      ) : null}
+
+      <div className="mt-4">
+        <Botao variante="secundario" onClick={aoFechar}>
+          Fechar
+        </Botao>
+      </div>
     </div>
   );
 }

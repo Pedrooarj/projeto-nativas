@@ -9,6 +9,11 @@ type Props = {
   multilinha?: boolean;
   mono?: boolean;
   ajuda?: string;
+  /** Limites dos campos numéricos e de data. */
+  min?: string;
+  max?: string;
+  /** Passo do <input type="number">; "any" libera casas decimais. */
+  passo?: string;
 };
 
 const tipoHtml = {
@@ -30,6 +35,9 @@ export function Campo({
   multilinha = false,
   mono = false,
   ajuda,
+  min,
+  max,
+  passo,
 }: Props) {
   const classesDoCampo = [
     "w-full rounded-campo border border-bordaForte bg-white px-4 py-3 text-16",
@@ -63,6 +71,9 @@ export function Campo({
           onChange={(evento) => aoMudar(evento.target.value)}
           placeholder={placeholder}
           required={obrigatorio}
+          min={min}
+          max={max}
+          step={passo}
           className={classesDoCampo}
         />
       )}

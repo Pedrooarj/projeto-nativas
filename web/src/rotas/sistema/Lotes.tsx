@@ -1,7 +1,11 @@
 import { useEffect, useState } from "react";
+import { ModalTransicao } from "../../componentes/lotes/ModalTransicao";
+import { QuadroDeLotes } from "../../componentes/lotes/QuadroDeLotes";
 import { Botao } from "../../componentes/ui/Botao";
 import { Campo } from "../../componentes/ui/Campo";
+import { Toast } from "../../componentes/ui/Toast";
 import {
+  buscarQuadro,
   criarLote,
   ErroDaApi,
   listarColaboradores,
@@ -11,8 +15,11 @@ import {
   type Coleta,
   type DadosDeLote,
   type Lote,
+  type LoteDoQuadro,
+  type QuadroDeLotes as Quadro,
   type Substrato,
 } from "../../lib/api";
+import { formatarData, hojeLocal } from "../../lib/datas";
 import {
   recipientesPorEstagio,
   rotuloMetodoQuebra,
@@ -40,11 +47,6 @@ type FormularioDeLote = {
   qtdMudasVivas: string;
   colaboradorId: string;
 };
-
-/** Data de hoje no fuso local, no formato "YYYY-MM-DD" do <input type="date">. */
-function hojeLocal(): string {
-  return new Date().toLocaleDateString("en-CA");
-}
 
 function formularioInicial(): FormularioDeLote {
   return {
@@ -85,12 +87,27 @@ export function Lotes() {
   // Quando preenchido, a tela mostra a confirmação no lugar do formulário.
   const [confirmacao, setConfirmacao] = useState<Lote | null>(null);
 
+  const [quadro, setQuadro] = useState<Quadro | null>(null);
+  const [erroDoQuadro, setErroDoQuadro] = useState<string | null>(null);
+  const [loteEmTransicao, setLoteEmTransicao] = useState<LoteDoQuadro | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+
+  function carregarQuadro() {
+    buscarQuadro()
+      .then((quadro) => {
+        setQuadro(quadro);
+        setErroDoQuadro(null);
+      })
+      .catch((problema: ErroDaApi) => setErroDoQuadro(problema.message));
+  }
+
   useEffect(() => {
     const tratarErro = (problema: ErroDaApi) => setErroDaLista(problema.message);
 
     listarColetas().then(setColetas).catch(tratarErro);
     listarColaboradores().then(setColaboradores).catch(tratarErro);
     listarSubstratos().then(setSubstratos).catch(tratarErro);
+    carregarQuadro();
   }, []);
 
   function registrarOutro() {
@@ -129,6 +146,7 @@ export function Lotes() {
     try {
       const lote = await criarLote(dados);
       setConfirmacao(lote);
+      carregarQuadro();
 
       // O saldo da coleta mudou: atualiza em segundo plano para o próximo cadastro.
       listarColetas()
@@ -141,6 +159,19 @@ export function Lotes() {
     }
   }
 
+  function aoAvancarLote(lote: LoteDoQuadro) {
+    setAviso(null);
+    setLoteEmTransicao(lote);
+  }
+
+  function aoConcluirTransicao(loteAtualizado: Lote) {
+    setLoteEmTransicao(null);
+    setAviso(
+      `Lote ${loteAtualizado.tagUnica} avançou para a Etapa 2. O recipiente e o setor já estão atualizados no quadro.`,
+    );
+    carregarQuadro();
+  }
+
   const coletaEscolhida = coletas.find((coleta) => coleta.id === formulario.coletaId);
 
   return (
@@ -149,8 +180,8 @@ export function Lotes() {
         <p className="rotulo">Sistema do viveiro</p>
         <h1 className="mt-3 text-30">Lotes</h1>
         <p className="mt-2 max-w-[60ch] text-15 text-cinza">
-          Cadastre um lote de mudas a partir de uma coleta. Ao salvar, o sistema gera a etiqueta
-          que vai na plaqueta da bandeja.
+          Acompanhe onde cada lote está e avance a etapa quando a muda mudar de recipiente e de
+          setor. Para começar um lote novo, cadastre a partir de uma coleta.
         </p>
       </div>
 
@@ -158,6 +189,35 @@ export function Lotes() {
         <p className="mt-6 rounded-campo bg-madeiraTint px-4 py-3 text-15 text-madeira">
           {erroDaLista}
         </p>
+      ) : null}
+
+      <section className="mt-8">
+        <h2 className="text-22">Quadro do viveiro</h2>
+        <p className="mt-1 text-14 text-cinza">
+          Avançar a etapa é sempre um botão explícito. O lote nunca volta de etapa.
+        </p>
+
+        <div className="mt-4">
+          {erroDoQuadro ? (
+            <p role="alert" className="mb-4 rounded-campo bg-madeiraTint px-4 py-3 text-15 text-madeira">
+              {erroDoQuadro}
+            </p>
+          ) : null}
+
+          {quadro ? (
+            <QuadroDeLotes quadro={quadro} aoAvancar={aoAvancarLote} />
+          ) : erroDoQuadro ? null : (
+            <p className="rounded-cartao border border-dashed border-bordaForte bg-white px-4 py-5 text-14 text-cinza">
+              Carregando o quadro...
+            </p>
+          )}
+        </div>
+      </section>
+
+      {!confirmacao ? (
+        <section className="mt-10">
+          <h2 className="text-22">Cadastrar lote</h2>
+        </section>
       ) : null}
 
       {confirmacao ? (
@@ -359,14 +419,20 @@ export function Lotes() {
           </Botao>
         </form>
       )}
+
+      {loteEmTransicao ? (
+        <ModalTransicao
+          lote={loteEmTransicao}
+          colaboradores={colaboradores}
+          aoFechar={() => setLoteEmTransicao(null)}
+          aoConcluir={aoConcluirTransicao}
+          aoConflito={carregarQuadro}
+        />
+      ) : null}
+
+      {aviso ? <Toast mensagem={aviso} aoFechar={() => setAviso(null)} /> : null}
     </div>
   );
-}
-
-/** "2026-10-13T00:00:00.000Z" → "13/10/2026" (sem passar por Date, para não deslocar o dia por fuso). */
-function formatarData(iso: string): string {
-  const [ano, mes, dia] = iso.slice(0, 10).split("-");
-  return `${dia}/${mes}/${ano}`;
 }
 
 /** Junta a mensagem da API com os detalhes campo a campo, quando houver. */

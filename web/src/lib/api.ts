@@ -1,4 +1,11 @@
-import type { Estagio, MetodoQuebra, Papel, SetorViveiro, TipoRecipiente } from "./dominio";
+import type {
+  Estagio,
+  MetodoQuebra,
+  Papel,
+  SetorViveiro,
+  TipoDestino,
+  TipoRecipiente,
+} from "./dominio";
 
 /**
  * Único lugar do front que fala com a API.
@@ -190,6 +197,40 @@ export type DadosDeLote = {
   colaboradorId: string;
 };
 
+/** Cartão do quadro de lotes (GET /lotes/quadro). */
+export type LoteDoQuadro = {
+  id: string;
+  tagUnica: string;
+  estagioAtual: Estagio;
+  dataPlantio: string;
+  qtdSementes: number;
+  qtdMudasVivas: number | null;
+  tipoRecipiente: TipoRecipiente;
+  setor: SetorViveiro;
+  identificacaoFina: string | null;
+  especie: { nomeComum: string; nomeCientifico: string };
+  destino: { tipo: TipoDestino; data: string; quantidade: number } | null;
+};
+
+/** As três colunas do quadro (RN-03): etapa 1, etapa 2 e destino final. */
+export type QuadroDeLotes = {
+  etapa1: LoteDoQuadro[];
+  etapa2: LoteDoQuadro[];
+  destinoFinal: LoteDoQuadro[];
+};
+
+/** Corpo de POST /lotes/:id/transicao (RN-03). O lote só avança para a etapa 2. */
+export type DadosDeTransicao = {
+  estagioNovo: "ESTAGIO_2";
+  tipoRecipiente: "SACO" | "CANO";
+  setor: SetorViveiro;
+  identificacaoFina?: string;
+  qtdMudasVivas?: number;
+  data?: string;
+  observacao?: string;
+  colaboradorId: string;
+};
+
 export function entrar(email: string, senha: string) {
   return requisitar<{ token: string; usuario: Usuario }>("/auth/login", {
     metodo: "POST",
@@ -246,6 +287,18 @@ export function atualizarEspecie(id: string, dados: Partial<DadosDeEspecie>) {
  */
 export function criarLote(dados: DadosDeLote) {
   return requisitar<Lote>("/lotes", { metodo: "POST", corpo: dados });
+}
+
+export function buscarQuadro() {
+  return requisitar<QuadroDeLotes>("/lotes/quadro");
+}
+
+/**
+ * RN-03: a transição atualiza recipiente e setor e grava a linha do histórico
+ * na mesma transação. A API responde 409 para tentativa de voltar ou repetir.
+ */
+export function registrarTransicao(loteId: string, dados: DadosDeTransicao) {
+  return requisitar<Lote>(`/lotes/${loteId}/transicao`, { metodo: "POST", corpo: dados });
 }
 
 type EspecieDoPonto = { id: string; nomeComum: string; nomeCientifico: string };

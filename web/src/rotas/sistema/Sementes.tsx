@@ -328,7 +328,7 @@ export function Sementes() {
                 type="button"
                 onClick={usarMinhaLocalizacao}
                 disabled={buscandoLocalizacao}
-                className="min-h-toque rounded-campo bg-azul px-4 text-15 text-white disabled:opacity-60"
+                className="min-h-toque w-full rounded-campo border border-azul bg-white px-4 text-15 text-azul hover:bg-azulTint disabled:opacity-60"
               >
                 {buscandoLocalizacao ? "Buscando sua posição..." : "Usar minha localização"}
               </button>

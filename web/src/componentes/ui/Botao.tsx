@@ -15,7 +15,7 @@ type Props = {
 const porVariante: Record<Variante, string> = {
   primario: "bg-verde text-verdeTinta hover:bg-verdeHover",
   secundario: "bg-white text-verdeEscuro border border-bordaForte hover:bg-areiaEscura",
-  azul: "bg-azul text-white hover:bg-azulHover",
+  azul: "border border-azul bg-white text-azul hover:bg-azulTint",
 };
 
 export function Botao({

@@ -280,6 +280,7 @@ export function ModalDestino({
             <div className="flex flex-wrap items-center gap-3">
               <Botao
                 variante="azul"
+                larguraTotal
                 onClick={usarMinhaLocalizacao}
                 desabilitado={buscandoLocalizacao}
               >

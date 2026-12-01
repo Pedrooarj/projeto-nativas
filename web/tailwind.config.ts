@@ -58,7 +58,7 @@ const config: Config = {
         "30": "30px",
         "32": "32px",
         // Titulos do portal sao fluidos.
-        titulo: "clamp(34px, 4.2vw, 52px)",
+        titulo: "clamp(30px, 3.4vw, 44px)",
         subtitulo: "clamp(24px, 2.6vw, 34px)",
       },
       borderRadius: {

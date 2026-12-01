@@ -122,11 +122,11 @@ export function EspeciePublica() {
                 </span>
               )}
             </div>
-            <div className="grid grid-cols-4 gap-3 sistema:grid-cols-2">
+            <div className="grid grid-cols-4 gap-3 sistema:grid-cols-2 sistema:grid-rows-2">
               {[1, 2, 3, 4].map((indice) => (
                 <div
                   key={indice}
-                  className="flex aspect-square items-center justify-center overflow-hidden rounded-cartao bg-areiaEscura text-placeholder"
+                  className="flex aspect-square items-center justify-center overflow-hidden rounded-cartao bg-areiaEscura text-placeholder sistema:aspect-auto"
                 >
                   {fotos[indice] ? (
                     <img src={fotos[indice]} alt="" loading="lazy" className="h-full w-full object-cover" />

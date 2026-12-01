@@ -52,7 +52,7 @@ function Inicio() {
 
         <h1
           aria-label="Natureza viva e forte"
-          className="mt-6 font-display text-[clamp(52px,12vw,140px)] font-extrabold uppercase leading-[0.9] tracking-tituloForte text-areia"
+          className="mt-6 font-display text-[clamp(48px,11vw,116px)] font-extrabold uppercase leading-[0.9] tracking-tituloForte text-areia"
         >
           <span aria-hidden="true" className="block">Natureza</span>
           <span aria-hidden="true" className="block">Viva e</span>

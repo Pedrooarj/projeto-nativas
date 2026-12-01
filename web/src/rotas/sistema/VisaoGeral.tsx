@@ -15,10 +15,10 @@ export function VisaoGeral() {
   }, []);
 
   const indicadores = [
-    { rotulo: "Mudas no viveiro", valor: metricas?.mudasNoViveiro, nota: "lotes ainda no viveiro" },
-    { rotulo: "Plantios definitivos", valor: metricas?.plantiosDefinitivos, nota: "mudas plantadas no local final" },
+    { rotulo: "Mudas no viveiro", valor: metricas?.mudasNoViveiro, nota: "vivas nos lotes em andamento" },
+    { rotulo: "Plantios definitivos", valor: metricas?.plantiosDefinitivos, nota: "lotes que chegaram ao local final" },
     { rotulo: "Sementes coletadas", valor: metricas?.sementesColetadas, nota: "somando todas as coletas" },
-    { rotulo: "Visitas recebidas", valor: metricas?.visitasRecebidas, nota: "pessoas em visitas ao viveiro" },
+    { rotulo: "Visitas recebidas", valor: metricas?.visitasRecebidas, nota: "visitas registradas no sistema" },
   ];
 
   const atalhos = [

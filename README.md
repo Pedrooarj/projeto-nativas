@@ -10,7 +10,7 @@
 >
 > **Coorte de apresentação:** B (online) · **Sem integração** com outra disciplina.
 > **Proposta:** [docs/proposta.md](docs/proposta.md) · **Quadro:** [GitHub Projects](https://github.com/users/Pedrooarj/projects/1/views/1) · **Vídeo da Sprint 0:** *([link](https://youtu.be/6P3KEEPGU-g))* · **Vídeo da Sprint 1:** <https://youtu.be/e5Mjlejcowc>
-> **Vídeo da Sprint 2 (final):** *(link do vídeo, não listado no YouTube)* · **Licença:** [MIT](LICENSE)
+> **Vídeo da Sprint 2 (final):** <https://youtu.be/hMLHAlBtx7A> · **Licença:** [MIT](LICENSE)
 > **Protótipo (fonte da verdade visual):** [Claude Design](https://claude.ai/code/artifact/cb3adc0e-a497-46ff-adb0-380014f34c28) · **Uso de IA:** [docs/uso-de-ia.md](docs/uso-de-ia.md)
 
 Plataforma web do Projeto Nativas, projeto de extensão do CERES/UFRN em Caicó-RN
@@ -206,7 +206,7 @@ Checklist da disciplina ([RUBRICAS.md](https://github.com/fmarquesfilho/processo
 - [x] Fluxo de valor em [docs/fluxo-de-valor.md](docs/fluxo-de-valor.md): diagrama, tempos por etapa de 4 itens com a fonte, eficiência de fluxo, 2 gargalos com número e a melhoria testada (0 de 3 → 10 de 10 PRs revisados em até 24 h)
 - [x] MVP de ponta a ponta; este README roda o projeto em menos de 10 minutos; licença [MIT](LICENSE) ([escolha em docs/licenca.md](docs/licenca.md))
 - [x] [docs/retrospectiva-02.md](docs/retrospectiva-02.md) com as ações da retrospectiva 01 conferidas, a evolução com dados e o uso de IA avaliado
-- [ ] Vídeo de 5 minutos, roteiro em [docs/roteiro-video-sprint-2.md](docs/roteiro-video-sprint-2.md)
+- [x] Vídeo de 5 minutos: <https://youtu.be/hMLHAlBtx7A>, roteiro em [docs/roteiro-video-sprint-2.md](docs/roteiro-video-sprint-2.md)
 
 ## Se der errado
 

@@ -355,7 +355,6 @@ const parceiros: Parceiro[] = [
     logo: "/parceiros/sabugi.png",
     links: [
       { tipo: "site", url: "https://www.sabugiambiental.com.br/" },
-      { tipo: "instagram", url: "https://www.instagram.com/sabugiambiental/" },
     ],
   },
   {
@@ -410,7 +409,7 @@ function Parceiros() {
           {parceiros.map((parceiro) => (
             <li
               key={parceiro.nome}
-              className="relative flex h-full min-h-[176px] flex-col items-center justify-start gap-2 rounded-cartao border border-borda bg-white px-4 pb-5 pt-6 text-center transition-colors hover:border-verde"
+              className="relative flex h-full min-h-[160px] flex-col items-center justify-center gap-3 rounded-cartao border border-borda bg-white px-4 py-6 text-center transition-colors hover:border-verde"
             >
               {/* O cartão inteiro leva ao primeiro link; os ícones no canto levam a cada um. */}
               <a
@@ -434,8 +433,7 @@ function Parceiros() {
                   />
                 ) : null}
               </div>
-              <span className="mt-1 font-display text-16 tracking-titulo text-madeira">{parceiro.nome}</span>
-              {parceiro.descricao ? <span className="text-13 text-cinza">{parceiro.descricao}</span> : null}
+              <span className="font-display text-16 tracking-titulo text-madeira">{parceiro.nome}</span>
               <div className="absolute right-3 top-3 z-10 flex gap-1">
                 {parceiro.links.map((link) => (
                   <a

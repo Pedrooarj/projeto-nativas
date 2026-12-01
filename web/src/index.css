@@ -83,4 +83,73 @@
   .destaque {
     @apply inline-block -rotate-1 rounded-full bg-azul px-[0.3em] leading-[1.15] text-white;
   }
+
+  /* Botão segmentado do sistema (recipiente, tipo de destino, tratamento). */
+  .segmento {
+    @apply flex min-h-[64px] cursor-pointer flex-col items-center justify-center gap-1 rounded-campo border border-bordaForte bg-white px-2 py-2 text-center text-14 text-verdeEscuro transition-colors hover:border-verdeEscuro;
+  }
+
+  .segmento:focus-within {
+    @apply ring-2 ring-azul ring-offset-2 ring-offset-areia;
+  }
+
+  .segmento-ativo {
+    @apply border-verdeEscuro bg-verdeEscuro text-areia hover:border-verdeEscuro;
+  }
+
+  /* Aviso azul claro, como o "Ação definitiva" do protótipo. */
+  .aviso-sistema {
+    @apply flex items-start gap-3 rounded-botao bg-azulTint px-4 py-3 text-14 leading-snug text-tinta;
+  }
+
+  .aviso-sistema svg {
+    @apply mt-[1px] text-azul;
+  }
+
+  .aviso-sistema strong {
+    @apply font-semibold;
+  }
+
+  /* Chip pequeno do cartão de lote (recipiente, setor). */
+  .chip {
+    @apply inline-flex items-center rounded-full bg-areiaEscura px-[10px] py-[3px] text-12 text-tintaCard;
+  }
+}
+
+/*
+ * Campos da área logada no estilo do protótipo: altos, fundo branco, borda
+ * clara e cantos de 12px. Fica fora das camadas do Tailwind e com o escopo
+ * .area-sistema para valer em todas as telas e modais sem mexer em cada
+ * formulário.
+ */
+.area-sistema input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),
+.area-sistema select,
+.area-sistema textarea {
+  min-height: 54px;
+  border-radius: 12px;
+  border: 1px solid #e6e1d2;
+  background-color: #fff;
+  padding-left: 16px;
+  padding-right: 16px;
+  font-size: 16px;
+  color: #1f2a22;
+}
+
+.area-sistema textarea {
+  min-height: 120px;
+  padding-top: 14px;
+}
+
+.area-sistema input:not([type="radio"]):not([type="checkbox"]):not([type="file"]):focus,
+.area-sistema select:focus,
+.area-sistema textarea:focus {
+  border-color: #3f4f17;
+}
+
+.area-sistema form label:not(.segmento):not(:has(input)) {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7a4b27;
 }

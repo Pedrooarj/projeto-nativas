@@ -14,6 +14,13 @@ import {
 } from "../../lib/api";
 import { formatarData, hojeLocal } from "../../lib/datas";
 import { rotuloTipoDestino, type TipoDestino } from "../../lib/dominio";
+import { IconeAlerta, IconeBroto, IconeDoacao, IconeGota } from "../ui/IconesSistema";
+
+function IconeDestino({ tipo }: { tipo: TipoDestino }) {
+  if (tipo === "PLANTIO_DEFINITIVO") return <IconeBroto />;
+  if (tipo === "DOACAO") return <IconeDoacao />;
+  return <IconeGota />;
+}
 
 /**
  * Registro do destino final (RN-04).
@@ -174,36 +181,47 @@ export function ModalDestino({
           </p>
         </div>
 
+        <p className="aviso-sistema">
+          <IconeAlerta />
+          <span>
+            <strong>Ação definitiva.</strong> Depois de registrar o destino final, o lote sai do
+            viveiro e não é possível voltar etapas.
+          </span>
+        </p>
+
         <fieldset className="flex flex-col gap-2">
-          <legend className="rotulo">Destino final</legend>
+          <legend className="rotulo mb-2">Destino final</legend>
 
-          {opcoesDeTipo.map((opcao) => {
-            const escolhido = formulario.tipo === opcao.tipo;
+          <div className="grid grid-cols-3 gap-2">
+            {opcoesDeTipo.map((opcao) => {
+              const escolhido = formulario.tipo === opcao.tipo;
 
-            return (
-              <label
-                key={opcao.tipo}
-                className={[
-                  "flex min-h-toque cursor-pointer items-start gap-3 rounded-campo border px-4 py-3",
-                  escolhido ? "border-verde bg-broto" : "border-bordaForte bg-white",
-                ].join(" ")}
-              >
-                <input
-                  type="radio"
-                  name="tipoDestino"
-                  value={opcao.tipo}
-                  checked={escolhido}
-                  onChange={() => mudarCampo("tipo", opcao.tipo)}
-                  required
-                  className="mt-1 h-5 w-5 accent-verde"
-                />
-                <span>
-                  <span className="block text-16 text-tinta">{rotuloTipoDestino[opcao.tipo]}</span>
-                  <span className="mt-1 block text-13 text-cinza">{opcao.descricao}</span>
-                </span>
-              </label>
-            );
-          })}
+              return (
+                <label
+                  key={opcao.tipo}
+                  className={["segmento", escolhido ? "segmento-ativo" : ""].join(" ")}
+                >
+                  <input
+                    type="radio"
+                    name="tipoDestino"
+                    value={opcao.tipo}
+                    checked={escolhido}
+                    onChange={() => mudarCampo("tipo", opcao.tipo)}
+                    required
+                    className="sr-only"
+                  />
+                  <IconeDestino tipo={opcao.tipo} />
+                  <span>{rotuloTipoDestino[opcao.tipo]}</span>
+                </label>
+              );
+            })}
+          </div>
+
+          {formulario.tipo ? (
+            <p className="text-13 text-cinza">
+              {opcoesDeTipo.find((opcao) => opcao.tipo === formulario.tipo)?.descricao}
+            </p>
+          ) : null}
         </fieldset>
 
         <Campo

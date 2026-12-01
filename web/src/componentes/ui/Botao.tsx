@@ -27,7 +27,7 @@ export function Botao({
   larguraTotal = false,
 }: Props) {
   const classes = [
-    "inline-flex items-center justify-center gap-2 rounded-botao px-5 text-17",
+    "inline-flex items-center justify-center gap-2 rounded-botao px-5 text-16 font-semibold",
     "min-h-toque transition-colors disabled:cursor-not-allowed disabled:opacity-50",
     porVariante[variante],
     larguraTotal ? "w-full min-h-[56px]" : "",

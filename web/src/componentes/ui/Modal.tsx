@@ -37,23 +37,23 @@ export function Modal({ aberto, titulo, aoFechar, children, rodape }: Props) {
         aria-modal="true"
         aria-label={titulo}
         onClick={(evento) => evento.stopPropagation()}
-        className="max-h-[92vh] w-full overflow-y-auto rounded-t-folha bg-white sistema:max-w-[560px] sistema:rounded-cartao"
+        className="max-h-[92vh] w-full overflow-y-auto rounded-t-folha bg-areia shadow-2xl sistema:max-w-[560px] sistema:rounded-[28px]"
       >
-        <div className="flex items-center justify-between border-b border-borda px-5 py-4">
-          <h2 className="text-18 text-verdeEscuro">{titulo}</h2>
+        <div className="flex items-start justify-between gap-4 px-5 pb-2 pt-6 sistema:px-7 sistema:pt-7">
+          <h2 className="mt-2 text-24 text-tinta">{titulo}</h2>
           <button
             type="button"
             onClick={aoFechar}
             aria-label="Fechar"
-            className="min-h-toque min-w-toque rounded-campo text-24 text-cinza hover:bg-areiaEscura"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-24 text-tinta shadow-sm hover:bg-areiaEscura"
           >
             &times;
           </button>
         </div>
 
-        <div className="px-5 py-5">{children}</div>
+        <div className="px-5 py-5 sistema:px-7">{children}</div>
 
-        {rodape ? <div className="border-t border-borda px-5 py-4">{rodape}</div> : null}
+        {rodape ? <div className="border-t border-borda px-5 py-4 sistema:px-7">{rodape}</div> : null}
       </div>
     </div>
   );

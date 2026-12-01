@@ -3,6 +3,8 @@ import { Badge } from "../../componentes/ui/Badge";
 import { Botao } from "../../componentes/ui/Botao";
 import { Campo } from "../../componentes/ui/Campo";
 import { Modal } from "../../componentes/ui/Modal";
+import { ContagemDeResultados, Paginacao, usePaginacao } from "../../componentes/ui/Paginacao";
+import { Select } from "../../componentes/ui/Select";
 import { Tabela, type Coluna } from "../../componentes/ui/Tabela";
 import { Toast } from "../../componentes/ui/Toast";
 import {
@@ -14,6 +16,7 @@ import {
   type Especie,
 } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
+import { normalizar } from "../../lib/texto";
 
 /**
  * TELA DE REFERÊNCIA.
@@ -54,6 +57,7 @@ export function Especies() {
 
   const [especies, setEspecies] = useState<Especie[]>([]);
   const [busca, setBusca] = useState("");
+  const [familia, setFamilia] = useState("");
   const [carregando, setCarregando] = useState(true);
   const [erroDaLista, setErroDaLista] = useState<string | null>(null);
 
@@ -65,26 +69,37 @@ export function Especies() {
 
   const [aviso, setAviso] = useState<string | null>(null);
 
-  // Espera 300ms depois da última tecla para não disparar uma requisição por letra.
+  // A API devolve a lista inteira; busca, família e paginação são feitas aqui na tela.
   useEffect(() => {
-    const relogio = setTimeout(() => {
-      setCarregando(true);
-      listarEspecies(busca.trim() || undefined)
-        .then((lista) => {
-          setEspecies(lista);
-          setErroDaLista(null);
-        })
-        .catch((problema: ErroDaApi) => setErroDaLista(problema.message))
-        .finally(() => setCarregando(false));
-    }, 300);
-
-    return () => clearTimeout(relogio);
-  }, [busca]);
+    setCarregando(true);
+    listarEspecies()
+      .then((lista) => {
+        setEspecies(lista);
+        setErroDaLista(null);
+      })
+      .catch((problema: ErroDaApi) => setErroDaLista(problema.message))
+      .finally(() => setCarregando(false));
+  }, []);
 
   async function recarregar() {
-    const lista = await listarEspecies(busca.trim() || undefined);
+    const lista = await listarEspecies();
     setEspecies(lista);
   }
+
+  const familias = [...new Set(especies.map((especie) => especie.familia))].sort((a, b) =>
+    a.localeCompare(b, "pt-br"),
+  );
+  const termo = normalizar(busca.trim());
+  const filtradas = especies.filter((especie) => {
+    const bateFamilia = familia === "" || especie.familia === familia;
+    const bateBusca =
+      termo === "" ||
+      normalizar(especie.nomeComum).includes(termo) ||
+      normalizar(especie.nomeCientifico).includes(termo);
+    return bateFamilia && bateBusca;
+  });
+  const temFiltro = termo !== "" || familia !== "";
+  const paginacao = usePaginacao(filtradas, 10, `${termo}|${familia}`);
 
   function abrirNova() {
     setEmEdicao(null);
@@ -218,13 +233,21 @@ export function Especies() {
         </p>
       ) : null}
 
-      <div className="mt-8 max-w-[420px]">
+      <div className="mt-8 grid max-w-[720px] gap-4 sistema:grid-cols-2">
         <Campo
           id="busca"
           rotulo="Buscar"
           valor={busca}
           aoMudar={setBusca}
-          placeholder="nome comum, nome científico ou família"
+          placeholder="nome comum ou científico"
+        />
+        <Select
+          id="filtroFamilia"
+          rotulo="Família"
+          valor={familia}
+          aoMudar={setFamilia}
+          opcoes={familias.map((nome) => ({ valor: nome, rotulo: nome }))}
+          textoVazio="Todas as famílias"
         />
       </div>
 
@@ -238,16 +261,26 @@ export function Especies() {
         {carregando ? (
           <p className="text-15 text-cinza">Carregando espécies...</p>
         ) : (
-          <Tabela
-            colunas={colunas}
-            linhas={especies}
-            chaveDaLinha={(especie) => especie.id}
-            vazio={
-              busca
-                ? `Nenhuma espécie encontrada para "${busca}".`
-                : "Nenhuma espécie cadastrada ainda. Cadastre a primeira para o acervo começar."
-            }
-          />
+          <>
+            <ContagemDeResultados total={filtradas.length} />
+            <div className="mt-3">
+              <Tabela
+                colunas={colunas}
+                linhas={paginacao.itens}
+                chaveDaLinha={(especie) => especie.id}
+                vazio={
+                  temFiltro
+                    ? "Nenhum registro com esse filtro."
+                    : "Nenhuma espécie cadastrada ainda. Cadastre a primeira para o acervo começar."
+                }
+              />
+            </div>
+            <Paginacao
+              pagina={paginacao.pagina}
+              totalDePaginas={paginacao.totalDePaginas}
+              irPara={paginacao.irPara}
+            />
+          </>
         )}
       </div>
 

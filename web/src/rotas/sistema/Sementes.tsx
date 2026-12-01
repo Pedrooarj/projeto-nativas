@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Botao } from "../../componentes/ui/Botao";
 import { Campo } from "../../componentes/ui/Campo";
 import { Modal } from "../../componentes/ui/Modal";
+import { ContagemDeResultados, Paginacao, usePaginacao } from "../../componentes/ui/Paginacao";
+import { normalizar } from "../../lib/texto";
 import { Toast } from "../../componentes/ui/Toast";
 import {
   criarColeta,
@@ -24,7 +26,12 @@ type FormularioDeColeta = {
   colaboradorId: string;
 };
 
-type OpcaoDeEspecie = { id: string; nomeComum: string; nomeCientifico: string };
+type FiltroDeSaldo = "todas" | "com" | "sem";
+
+const estiloDoFiltro =
+  "min-h-toque w-full rounded-campo border border-bordaForte bg-white px-4 text-16 text-tinta focus:border-verdeEscuro";
+
+type OpcaoDeEspecie ={ id: string; nomeComum: string; nomeCientifico: string };
 type OpcaoDeColaborador = { id: string; nome: string };
 
 function formularioInicial(colaboradorId: string): FormularioDeColeta {
@@ -44,6 +51,8 @@ export function Sementes() {
   const [especies, setEspecies] = useState<OpcaoDeEspecie[]>([]);
   const [colaboradores, setColaboradores] = useState<OpcaoDeColaborador[]>([]);
   const [filtroEspecieId, setFiltroEspecieId] = useState("");
+  const [busca, setBusca] = useState("");
+  const [filtroSaldo, setFiltroSaldo] = useState<FiltroDeSaldo>("todas");
   const [carregando, setCarregando] = useState(true);
   const [erroDaLista, setErroDaLista] = useState<string | null>(null);
 
@@ -168,6 +177,19 @@ export function Sementes() {
     }
   }
 
+  const termo = normalizar(busca.trim());
+  const filtradas = coletas.filter((coleta) => {
+    const bateBusca =
+      termo === "" ||
+      normalizar(coleta.especie.nomeComum).includes(termo) ||
+      normalizar(coleta.especie.nomeCientifico).includes(termo);
+    const bateSaldo =
+      filtroSaldo === "todas" ||
+      (filtroSaldo === "com" ? coleta.saldo > 0 : coleta.saldo <= 0);
+    return bateBusca && bateSaldo;
+  });
+  const paginacao = usePaginacao(filtradas, 10, `${termo}|${filtroSaldo}|${filtroEspecieId}`);
+
   function CartaoDaColeta({ coleta }: { coleta: Coleta }) {
     return (
       <li className="flex flex-wrap items-center justify-between gap-4 rounded-cartao border border-borda bg-white px-5 py-4">
@@ -211,23 +233,47 @@ export function Sementes() {
         <Botao onClick={abrirNova}>+ Registrar coleta</Botao>
       </div>
 
-      <div className="mt-8 max-w-[420px]">
-        <label htmlFor="filtroEspecie" className="rotulo">
-          Filtrar por espécie
-        </label>
-        <select
-          id="filtroEspecie"
-          value={filtroEspecieId}
-          onChange={(evento) => setFiltroEspecieId(evento.target.value)}
-          className="mt-1 block w-full rounded-campo border px-3 py-2 text-15"
-        >
-          <option value="">Todas as espécies</option>
-          {especies.map((especie) => (
-            <option key={especie.id} value={especie.id}>
-              {especie.nomeComum}
-            </option>
-          ))}
-        </select>
+      <div className="mt-8 grid gap-4 sistema:grid-cols-3">
+        <Campo
+          id="buscaSemente"
+          rotulo="Buscar espécie"
+          valor={busca}
+          aoMudar={setBusca}
+          placeholder="nome comum ou científico"
+        />
+        <div className="flex flex-col gap-2">
+          <label htmlFor="filtroEspecie" className="rotulo">
+            Filtrar por espécie
+          </label>
+          <select
+            id="filtroEspecie"
+            value={filtroEspecieId}
+            onChange={(evento) => setFiltroEspecieId(evento.target.value)}
+            className={estiloDoFiltro}
+          >
+            <option value="">Todas as espécies</option>
+            {especies.map((especie) => (
+              <option key={especie.id} value={especie.id}>
+                {especie.nomeComum}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="filtroSaldo" className="rotulo">
+            Saldo
+          </label>
+          <select
+            id="filtroSaldo"
+            value={filtroSaldo}
+            onChange={(evento) => setFiltroSaldo(evento.target.value as FiltroDeSaldo)}
+            className={estiloDoFiltro}
+          >
+            <option value="todas">Todas</option>
+            <option value="com">Com saldo</option>
+            <option value="sem">Sem saldo</option>
+          </select>
+        </div>
       </div>
 
       {erroDaLista ? (
@@ -239,20 +285,32 @@ export function Sementes() {
       <div className="mt-6">
         {carregando ? (
           <p className="text-15 text-cinza">Carregando coletas...</p>
+        ) : coletas.length === 0 ? (
+          <p className="rounded-cartao border border-dashed border-bordaForte bg-white px-4 py-5 text-14 text-cinza">
+            {filtroEspecieId
+              ? "Nenhuma coleta registrada para essa espécie."
+              : "Nenhuma coleta registrada ainda. Registre a primeira para o banco de sementes começar."}
+          </p>
         ) : (
-          coletas.length === 0 ? (
-            <p className="rounded-cartao border border-dashed border-bordaForte bg-white px-4 py-5 text-14 text-cinza">
-              {filtroEspecieId
-                ? "Nenhuma coleta registrada para essa espécie."
-                : "Nenhuma coleta registrada ainda. Registre a primeira para o banco de sementes começar."}
-            </p>
-          ) : (
-            <ul className="flex flex-col gap-3">
-              {coletas.map((coleta) => (
-                <CartaoDaColeta key={coleta.id} coleta={coleta} />
-              ))}
-            </ul>
-          )
+          <>
+            <ContagemDeResultados total={filtradas.length} />
+            {filtradas.length === 0 ? (
+              <p className="mt-3 rounded-cartao border border-dashed border-bordaForte bg-white px-4 py-5 text-14 text-cinza">
+                Nenhum registro com esse filtro.
+              </p>
+            ) : (
+              <ul className="mt-3 flex flex-col gap-3">
+                {paginacao.itens.map((coleta) => (
+                  <CartaoDaColeta key={coleta.id} coleta={coleta} />
+                ))}
+              </ul>
+            )}
+            <Paginacao
+              pagina={paginacao.pagina}
+              totalDePaginas={paginacao.totalDePaginas}
+              irPara={paginacao.irPara}
+            />
+          </>
         )}
       </div>
 

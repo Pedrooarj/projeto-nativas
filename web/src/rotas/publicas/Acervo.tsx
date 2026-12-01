@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Botao } from "../../componentes/ui/Botao";
 import { CabecalhoPublico } from "../../componentes/publico/CabecalhoPublico";
 import { RodapePublico } from "../../componentes/publico/RodapePublico";
+import { Paginacao, usePaginacao } from "../../componentes/ui/Paginacao";
 import { ErroDaApi, listarEspeciesPublicas, type EspecieDoAcervo } from "../../lib/api";
 
 /**Serve para normalizar o texto, tirando acentos e maiúsculas das palavras
@@ -54,6 +55,9 @@ export function Acervo() {
   // É true se tiver algum filtro
   // Serve para escolher a mensagem de "nada encontrado"
   const temFiltro = busca !== "" || familia !== "";
+
+  // 12 cartões por página: fecha 4 linhas certinhas na grade de 3 colunas.
+  const paginacao = usePaginacao(filtradas, 12, `${termo}|${familia}`);
 
   function limparFiltros() {
     setBusca("");
@@ -158,7 +162,7 @@ export function Acervo() {
             </p>
 
             <ul className="mt-4 grid gap-4 sistema:grid-cols-3">
-              {filtradas.map((especie) => (
+              {paginacao.itens.map((especie) => (
                 <li key={especie.id}>
                   <Link to={`/acervo/${especie.id}`} className="block h-full">
                     <Card className="h-full">
@@ -185,6 +189,11 @@ export function Acervo() {
                 </li>
               ))}
             </ul>
+            <Paginacao
+              pagina={paginacao.pagina}
+              totalDePaginas={paginacao.totalDePaginas}
+              irPara={paginacao.irPara}
+            />
           </>
         )}
       </div>

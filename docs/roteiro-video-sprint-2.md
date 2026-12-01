@@ -35,7 +35,7 @@ cortar fala, não a demonstração.
 **Tela 1:** `.github/workflows/ci.yml` e a aba Actions com a main verde.
 
 > "O CI roda em todo push e em todo pull request: lint, os testes da API com um Postgres de verdade
-> e o build do portal, em menos de um minuto. A main está verde: 32 execuções no semestre, nenhuma
+> e o build do portal, em menos de um minuto. A main está verde: 34 execuções no semestre, nenhuma
 > falha."
 
 **Tela 2:** Settings → Branches (ou o resultado do `gh api .../branches/main/protection`).
@@ -56,8 +56,9 @@ contêineres ficarem `healthy`.
 > "Numa máquina só com Docker, um comando sobe o banco, a API e o portal. Cada serviço espera o
 > anterior ficar saudável, e na primeira vez a API cria os dados de exemplo."
 
-**Tela 2:** login → Lotes. Mostrar o quadro por etapa, avançar um lote da Etapa 1 para a Etapa 2
-(recipiente e setor) e registrar o destino de outro lote como plantio, com local.
+**Tela 2:** login → Lotes. Mostrar o quadro por etapa, criar um lote pelo botão "+ Novo lote" (abre
+um modal), avançar um lote da Etapa 1 para a Etapa 2 (recipiente e setor) e registrar o destino de
+outro lote como plantio, com local.
 
 > "No sistema do viveiro, fiz o quadro de lotes e o destino final. O quadro mostra cada lote na sua
 > etapa. Aqui eu avanço um lote para a Etapa 2, escolhendo o recipiente e o setor. E aqui registro o
@@ -75,8 +76,8 @@ tela de visitas.
 **Tela 2:** `docs/metricas-02.md`, tabela da seção 3 e a de merges por semana.
 
 > "Como o sistema ainda não está no ar, contamos como implantação cada merge na main com o CI verde.
-> Na Sprint 2 foram 11, mas 10 deles nos últimos oito dias: por semana, zero, zero, um, sete e três.
-> O lead time mediano foi de 4,6 dias, e a taxa de falha na main foi zero. Os comandos para repetir
+> Na Sprint 2 foram 13, mas 12 deles nos últimos oito dias: por semana, zero, zero, um, sete e cinco.
+> O lead time mediano foi de 1,7 dia, e a taxa de falha na main foi zero. Os comandos para repetir
 > cada número estão no documento."
 
 ## 3:15 a 4:00 · Pedro · O mapa do fluxo
@@ -87,7 +88,7 @@ tela de visitas.
 > por cento: 99 por cento do tempo, a história ficou esperando no backlog. Durante a sprint, o
 > gargalo visível foi a fila de revisão: três PRs da API esperaram até cinco dias. A melhoria foi ter
 > um responsável conferindo a fila todo dia, a partir de 23/11. A métrica era a porcentagem de PRs
-> revisados em até 24 horas: antes, zero de três; depois, oito de oito."
+> revisados em até 24 horas: antes, zero de três; depois, dez de dez."
 
 ## 4:00 a 5:00 · Levy e Chistian · Retrospectiva final
 

@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Botao } from "../../componentes/ui/Botao";
 import { Campo } from "../../componentes/ui/Campo";
 import { Modal } from "../../componentes/ui/Modal";
-import { Tabela, type Coluna } from "../../componentes/ui/Tabela";
 import { Toast } from "../../componentes/ui/Toast";
 import {
   criarColeta,
@@ -169,79 +168,51 @@ export function Sementes() {
     }
   }
 
-  const colunas: Coluna<Coleta>[] = [
-    {
-      chave: "especie",
-      titulo: "Espécie",
-      renderizar: (coleta) => (
-        <div>
-          <span className="text-16 text-verdeEscuro">{coleta.especie.nomeComum}</span>
-          <br />
-          <em className="text-14 text-cinza">{coleta.especie.nomeCientifico}</em>
+  function CartaoDaColeta({ coleta }: { coleta: Coleta }) {
+    return (
+      <li className="flex flex-wrap items-center justify-between gap-4 rounded-cartao border border-borda bg-white px-5 py-4">
+        <div className="min-w-0">
+          <p className="flex flex-wrap items-baseline gap-x-3">
+            <span className="font-display text-18 tracking-titulo text-tinta">{coleta.especie.nomeComum}</span>
+            <em className="text-14 text-cinza">{coleta.especie.nomeCientifico}</em>
+          </p>
+          <p className="mt-1 text-13 text-cinza">
+            {formatarData(coleta.dataColeta)} · {coleta.localDescricao || "sem descrição do local"} ·{" "}
+            {coleta.colaborador.nome}
+          </p>
+          <p className="mt-2 font-mono text-12 text-cinza">
+            coletadas <span className="text-tinta">{coleta.qtdSementes}</span>
+            {"   "}usadas <span className="text-tinta">{coleta.sementesUsadas}</span>
+            {"   "}matriz {coleta.matrizLat.toFixed(5)}, {coleta.matrizLng.toFixed(5)}
+          </p>
         </div>
-      ),
-    },
-    {
-      chave: "data",
-      titulo: "Data da coleta",
-      renderizar: (coleta) => <span className="text-15">{formatarData(coleta.dataColeta)}</span>,
-    },
-    {
-      chave: "sementes",
-      titulo: "Sementes",
-      renderizar: (coleta) => (
-        <span className="text-15">
-          {coleta.qtdSementes}
-          <span className="text-14 text-cinza">
-            {" "}
-            ({coleta.sementesUsadas} usadas · saldo {coleta.saldo})
-          </span>
-        </span>
-      ),
-    },
-    {
-      chave: "matriz",
-      titulo: "Matriz",
-      renderizar: (coleta) => (
-        <span className="text-14 text-cinza">
-          {coleta.matrizLat.toFixed(5)}, {coleta.matrizLng.toFixed(5)}
-        </span>
-      ),
-    },
-    {
-      chave: "local",
-      titulo: "Local",
-      renderizar: (coleta) =>
-        coleta.localDescricao ? (
-          <span className="text-14 text-cinza">{coleta.localDescricao}</span>
-        ) : (
-          <span className="text-14 text-cinzaMeta">sem descrição</span>
-        ),
-    },
-    {
-      chave: "colaborador",
-      titulo: "Coletado por",
-      renderizar: (coleta) => <span className="text-15">{coleta.colaborador.nome}</span>,
-    },
-  ];
+        <div className="text-right">
+          <p className="font-mono text-11 uppercase tracking-rotulo text-madeira">Saldo</p>
+          <p className="font-display text-32 leading-none tracking-titulo text-verdeEscuro">{coleta.saldo}</p>
+        </div>
+      </li>
+    );
+  }
 
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="rotulo">Sistema do viveiro</p>
-          <h1 className="mt-3 text-30">Sementes</h1>
+          <p className="rotulo">
+            {coletas.length} coletas · {coletas.reduce((soma, coleta) => soma + coleta.saldo, 0)} sementes disponíveis
+          </p>
+          <h1 className="mt-2 text-32 text-tinta sistema:text-[40px]">Banco de sementes</h1>
           <p className="mt-2 max-w-[60ch] text-15 text-cinza">
             Registro das coletas de sementes em campo: de qual matriz vieram, quantas sementes
             foram coletadas e quanto ainda resta no banco de sementes.
           </p>
         </div>
 
-        <Botao onClick={abrirNova}>Registrar coleta</Botao>
+        <Botao onClick={abrirNova}>+ Registrar coleta</Botao>
       </div>
 
       <div className="mt-8 max-w-[420px]">
-        <label htmlFor="filtroEspecie" className="text-15 text-cinza">
+        <label htmlFor="filtroEspecie" className="rotulo">
           Filtrar por espécie
         </label>
         <select
@@ -269,16 +240,19 @@ export function Sementes() {
         {carregando ? (
           <p className="text-15 text-cinza">Carregando coletas...</p>
         ) : (
-          <Tabela
-            colunas={colunas}
-            linhas={coletas}
-            chaveDaLinha={(coleta) => coleta.id}
-            vazio={
-              filtroEspecieId
+          coletas.length === 0 ? (
+            <p className="rounded-cartao border border-dashed border-bordaForte bg-white px-4 py-5 text-14 text-cinza">
+              {filtroEspecieId
                 ? "Nenhuma coleta registrada para essa espécie."
-                : "Nenhuma coleta registrada ainda. Registre a primeira para o banco de sementes começar."
-            }
-          />
+                : "Nenhuma coleta registrada ainda. Registre a primeira para o banco de sementes começar."}
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {coletas.map((coleta) => (
+                <CartaoDaColeta key={coleta.id} coleta={coleta} />
+              ))}
+            </ul>
+          )
         )}
       </div>
 

@@ -199,8 +199,8 @@ export function Lotes() {
   return (
     <div>
       <div>
-        <p className="rotulo">Sistema do viveiro</p>
-        <h1 className="mt-3 text-30">Lotes</h1>
+        <p className="rotulo">Quadro do viveiro</p>
+        <h1 className="mt-2 text-32 text-tinta sistema:text-[40px]">Lotes</h1>
         <p className="mt-2 max-w-[60ch] text-15 text-cinza">
           Acompanhe os lotes que estão no viveiro e registre o destino final de cada um. Para
           começar um lote novo, escolha a coleta de origem.

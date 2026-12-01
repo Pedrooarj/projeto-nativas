@@ -29,8 +29,8 @@ export function VisaoGeral() {
 
   return (
     <div>
-      <p className="rotulo">Sistema do viveiro</p>
-      <h1 className="mt-3 text-30">Visão geral</h1>
+      <p className="rotulo">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+      <h1 className="mt-2 text-32 text-tinta sistema:text-[40px]">Visão geral</h1>
       <p className="mt-2 text-15 text-cinza">
         Bem-vindo, {usuario?.email}. Estes são os mesmos números que aparecem no portal.
       </p>

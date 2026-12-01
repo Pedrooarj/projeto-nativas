@@ -144,8 +144,8 @@ export function Visitas() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="rotulo">Sistema do viveiro</p>
-          <h1 className="mt-3 text-30">Visitas</h1>
+          <p className="rotulo">Visitas ao viveiro</p>
+          <h1 className="mt-2 text-32 text-tinta sistema:text-[40px]">Visitas</h1>
           <p className="mt-2 max-w-[60ch] text-15 text-cinza">
             Registro das visitas recebidas no viveiro. Cada registro entra no contador de visitas
             do portal.

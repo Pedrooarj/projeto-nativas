@@ -200,8 +200,8 @@ export function Especies() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="rotulo">Sistema do viveiro</p>
-          <h1 className="mt-3 text-30">Espécies</h1>
+          <p className="rotulo">Acervo</p>
+          <h1 className="mt-2 text-32 text-tinta sistema:text-[40px]">Espécies</h1>
           <p className="mt-2 max-w-[60ch] text-15 text-cinza">
             Cadastro das espécies e do conteúdo do acervo. As 30 a 40 espécies entram por
             importação de planilha; esta tela é para correção pontual.

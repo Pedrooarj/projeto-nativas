@@ -35,7 +35,18 @@ const SOL_CLARO = "brightness-0 invert";
 
 function Inicio() {
   return (
-    <section id="inicio" className="relative overflow-hidden bg-gradient-to-b from-verdeEscuro to-verdeTinta">
+    <section id="inicio" className="relative overflow-hidden bg-verdeTinta">
+      {/* Fundo: mosaico de fotos das ações do projeto (Instagram @nativasceres) sob uma
+          camada verde, para o título continuar legível. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-60 grayscale-[30%]"
+        style={{ backgroundImage: "url(/fotos/acoes-mosaico.jpg)" }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-verdeTinta via-verdeEscuro/90 to-verdeEscuro/60"
+      />
       {/* Sol grande em marca d'água à direita, como no protótipo. */}
       <img
         src="/marca/el-05.svg"

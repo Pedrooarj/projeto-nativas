@@ -12,17 +12,17 @@ const itensDeNavegacao = [
 
 /**
  * Navegação inferior fixa no celular, sidebar de 236px a partir de 900px.
- * A sidebar usa o verde da marca com texto verdeTinta — nunca branco.
+ * A sidebar é verde escura, como no protótipo, com texto areia e marcador verdeClaro.
  */
 export function LayoutSistema() {
   const { usuario, sair } = useAuth();
 
   return (
     <div className="min-h-screen bg-areia sistema:flex">
-      <aside className="hidden w-sidebar shrink-0 flex-col justify-between bg-verde px-5 py-6 sistema:flex">
+      <aside className="hidden w-sidebar shrink-0 flex-col justify-between bg-verdeEscuro px-5 py-6 sistema:flex">
         <div>
           <img
-            src="/marca/logo-preto.svg"
+            src="/marca/logo-branco.svg"
             alt="Projeto Nativas"
             role="img"
             className="h-9 w-auto"
@@ -36,8 +36,8 @@ export function LayoutSistema() {
                 end={item.fim}
                 className={({ isActive }) =>
                   [
-                    "flex min-h-toque items-center rounded-botao px-3 text-16 text-verdeTinta",
-                    isActive ? "bg-verdeTinta/15" : "hover:bg-verdeTinta/10",
+                    "flex min-h-toque items-center rounded-botao border-l-4 px-3 text-16",
+                    isActive ? "border-verdeClaro bg-areia/10 text-areia" : "border-transparent text-verdePalido hover:bg-areia/5 hover:text-areia",
                   ].join(" ")
                 }
               >
@@ -47,17 +47,17 @@ export function LayoutSistema() {
           </nav>
         </div>
 
-        <div className="flex flex-col gap-3 text-verdeTinta">
+        <div className="flex flex-col gap-3 text-verdePalido">
           <p className="font-mono text-11 uppercase tracking-rotulo">{usuario?.papel}</p>
           <p className="text-14">{usuario?.email}</p>
           <button
             type="button"
             onClick={sair}
-            className="min-h-toque rounded-botao border border-verdeTinta/30 text-15 text-verdeTinta hover:bg-verdeTinta/10"
+            className="min-h-toque rounded-botao border border-areia/30 text-15 text-areia hover:bg-areia/10"
           >
             Sair
           </button>
-          <Link to="/" className="text-14 text-verdeTinta underline">
+          <Link to="/" className="text-14 text-areia underline">
             Voltar ao portal
           </Link>
         </div>

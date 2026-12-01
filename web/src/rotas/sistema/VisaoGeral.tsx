@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { buscarMetricas, ErroDaApi, type Metricas } from "../../lib/api";
-import { Card } from "../../componentes/ui/Card";
 import { useAuth } from "../../lib/auth";
 
 export function VisaoGeral() {
@@ -14,11 +14,17 @@ export function VisaoGeral() {
       .catch((problema: ErroDaApi) => setErro(problema.message));
   }, []);
 
-  const contadores = [
-    { rotulo: "Sementes coletadas", valor: metricas?.sementesColetadas },
-    { rotulo: "Mudas no viveiro", valor: metricas?.mudasNoViveiro },
-    { rotulo: "Plantios definitivos", valor: metricas?.plantiosDefinitivos },
-    { rotulo: "Visitas recebidas", valor: metricas?.visitasRecebidas },
+  const indicadores = [
+    { rotulo: "Mudas no viveiro", valor: metricas?.mudasNoViveiro, nota: "lotes ainda no viveiro" },
+    { rotulo: "Plantios definitivos", valor: metricas?.plantiosDefinitivos, nota: "mudas plantadas no local final" },
+    { rotulo: "Sementes coletadas", valor: metricas?.sementesColetadas, nota: "somando todas as coletas" },
+    { rotulo: "Visitas recebidas", valor: metricas?.visitasRecebidas, nota: "pessoas em visitas ao viveiro" },
+  ];
+
+  const atalhos = [
+    { para: "/sistema/coletas", texto: "Registrar coleta" },
+    { para: "/sistema/lotes", texto: "Ver o quadro de lotes" },
+    { para: "/sistema/visitas", texto: "Registrar visita" },
   ];
 
   return (
@@ -33,24 +39,32 @@ export function VisaoGeral() {
         <p className="mt-6 rounded-campo bg-madeiraTint px-4 py-3 text-15 text-madeira">{erro}</p>
       ) : null}
 
-      <div className="mt-8 grid grid-cols-2 gap-4 sistema:grid-cols-4">
-        {contadores.map((contador) => (
-          <Card key={contador.rotulo}>
-            <p className="font-display text-30 tracking-tituloForte text-verdeEscuro">
-              {contador.valor === undefined ? "—" : contador.valor.toLocaleString("pt-BR")}
-            </p>
-            <p className="rotulo mt-2">{contador.rotulo}</p>
-          </Card>
+      <dl className="mt-8 grid grid-cols-2 gap-4 sistema:grid-cols-4">
+        {indicadores.map((indicador) => (
+          <div key={indicador.rotulo} className="flex flex-col rounded-cartao border border-borda bg-white p-5">
+            <dt className="rotulo">{indicador.rotulo}</dt>
+            <dd className="mt-3 font-display text-[34px] font-extrabold leading-none tracking-tituloForte text-verdeEscuro sistema:text-[40px]">
+              {indicador.valor === undefined ? "..." : indicador.valor.toLocaleString("pt-BR")}
+            </dd>
+            <dd className="mt-2 text-13 text-cinza">{indicador.nota}</dd>
+          </div>
         ))}
-      </div>
+      </dl>
 
-      <Card className="mt-8 border-dashed">
-        <p className="rotulo">Em construção</p>
-        <p className="mt-3 max-w-[70ch] text-16 text-cinza">
-          Lista dos últimos registros do viveiro (coletas, lotes e transições recentes). Depende
-          dos endpoints de coletas e lotes.
-        </p>
-      </Card>
+      <h2 className="mt-10 text-18">Atalhos</h2>
+      <ul className="mt-4 grid gap-3 sistema:grid-cols-3">
+        {atalhos.map((atalho) => (
+          <li key={atalho.para}>
+            <Link
+              to={atalho.para}
+              className="flex min-h-toque items-center justify-between rounded-cartao border border-borda bg-white px-5 py-4 text-16 text-verdeEscuro hover:border-verde"
+            >
+              {atalho.texto}
+              <span aria-hidden="true">&rarr;</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

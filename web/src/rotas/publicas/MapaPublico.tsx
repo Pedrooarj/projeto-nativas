@@ -104,6 +104,32 @@ function Janela({
   );
 }
 
+function plural(n: number, singular: string, varios: string) {
+  return `${n.toLocaleString("pt-BR")} ${n === 1 ? singular : varios}`;
+}
+
+/**
+ * Título com os números reais do mapa: "N plantios de X espécies em Y locais".
+ * Local conta coordenadas distintas. Sem plantio registrado, fica o título fixo.
+ */
+function TituloDoMapa({ pontos }: { pontos: Pontos | null }) {
+  const classe = "mt-4 text-titulo leading-[1.08]";
+
+  if (!pontos || pontos.plantios.length === 0) {
+    return <h2 className={classe}>Onde coletamos e onde plantamos</h2>;
+  }
+
+  const especies = new Set(pontos.plantios.map((plantio) => plantio.especie.id)).size;
+  const locais = new Set(pontos.plantios.map((plantio) => `${plantio.lat},${plantio.lng}`)).size;
+
+  return (
+    <h2 className={classe}>
+      <span className="destaque">{plural(pontos.plantios.length, "plantio", "plantios")}</span> de{" "}
+      {plural(especies, "espécie", "espécies")} em {plural(locais, "local", "locais")}
+    </h2>
+  );
+}
+
 /**
  * Mapa do portal: matrizes (estrela azul) e plantios definitivos (ponto azul
  * com borda branca), vindos de GET /publico/mapa.
@@ -123,7 +149,7 @@ export function MapaPublico() {
   return (
     <section id="mapa" className="mx-auto max-w-conteudo px-5 py-20">
       <p className="rotulo-portal text-madeira">Mapa</p>
-      <h2 className="mt-4 text-subtitulo">Onde coletamos e onde plantamos</h2>
+      <TituloDoMapa pontos={pontos} />
       <p className="mt-4 max-w-[60ch] text-17 text-tintaCard">
         Cada estrela é uma árvore matriz de onde vieram sementes. Cada ponto é um plantio
         definitivo de mudas que saíram do viveiro. Toque em um deles para ver a espécie e a data.

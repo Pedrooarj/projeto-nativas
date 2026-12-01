@@ -1,140 +1,83 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { buscarMetricas, ErroDaApi, type Metricas } from "../../lib/api";
-import { Botao } from "../../componentes/ui/Botao";
-import { Card } from "../../componentes/ui/Card";
-import { CardAcao } from "../../componentes/ui/CardAcao";
+import {
+  buscarMetricas,
+  ErroDaApi,
+  listarEspeciesPublicas,
+  type EspecieDoAcervo,
+  type Metricas,
+} from "../../lib/api";
+import { CabecalhoPublico } from "../../componentes/publico/CabecalhoPublico";
+import { LinkExterno, linkCeres, linkUfrn, RodapePortal } from "../../componentes/publico/RodapePublico";
+import { IconeFoto, IconeGlobo, IconeInstagram } from "../../componentes/publico/Icones";
 import { MapaPublico } from "./MapaPublico";
-
-const ancoras = [
-  { id: "sobre", texto: "Sobre" },
-  { id: "acoes", texto: "Ações" },
-  { id: "contadores", texto: "Números" },
-  { id: "acervo", texto: "Acervo" },
-  { id: "parceiros", texto: "Parceiros" },
-  { id: "mapa", texto: "Mapa" },
-];
 
 export function Portal() {
   return (
-    <div className="min-h-screen bg-areia">
-      <Cabecalho />
+    <div className="min-h-screen overflow-x-hidden bg-areia">
+      <CabecalhoPublico />
       <main>
         <Inicio />
         <Sobre />
         <Acoes />
         <Contadores />
         <AcervoEmDestaque />
-        <Parceiros />
         <MapaPublico />
+        <Parceiros />
       </main>
-      <Rodape />
+      <RodapePortal />
     </div>
   );
 }
 
-function Cabecalho() {
-  const [menuAberto, setMenuAberto] = useState(false);
-
-  return (
-    <header className="sticky top-0 z-40 border-b border-borda bg-areia/95 backdrop-blur">
-      <div className="mx-auto flex max-w-conteudo items-center justify-between gap-4 px-5 py-4">
-        <Link to="/" className="flex items-center gap-3">
-          <img
-            src="/marca/logo-verde.svg"
-            alt="Projeto Nativas"
-            role="img"
-            className="h-9 w-auto"
-          />
-          <span className="sr-only">Projeto Nativas</span>
-        </Link>
-
-        <nav aria-label="Seções do portal" className="hidden items-center gap-6 sistema:flex">
-          {ancoras.map((ancora) => (
-            <a
-              key={ancora.id}
-              href={`#${ancora.id}`}
-              className="text-15 text-verdeEscuro hover:underline"
-            >
-              {ancora.texto}
-            </a>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            aria-label={menuAberto ? "Fechar menu" : "Abrir menu"}
-            aria-expanded={menuAberto}
-            aria-controls="menu-mobile"
-            onClick={() => setMenuAberto(!menuAberto)}
-            className="min-h-toque min-w-toque rounded-botao border border-bordaForte text-verdeEscuro sistema:hidden"
-          >
-            ≡
-          </button>
-
-          <Link to="/sistema">
-            <Botao variante="primario">Entrar no sistema</Botao>
-          </Link>
-        </div>
-      </div>
-
-      {menuAberto && (
-        <nav
-          id="menu-mobile"
-          aria-label="Seções do portal"
-          className="bg-verdeTinta px-5 py-4 sistema:hidden"
-        >
-          <ul className="mx-auto flex max-w-conteudo flex-col">
-            {ancoras.map((ancora) => (
-              <li key={ancora.id}>
-                <a href={`#${ancora.id}`} 
-                onClick={() => setMenuAberto(false)} 
-                className="block py-3 text-16 text-areia hover:underline"
-                >
-                  {ancora.texto}
-                </a>
-              </li>
-            ))}
-          </ul>
-          
-        </nav>
-      )}
-    </header>
-  );
-}
+/** O sol da marca (el-05) em areia, para usar sobre o verde escuro. */
+const SOL_CLARO = "brightness-0 invert";
 
 function Inicio() {
   return (
-    <section
-      id="inicio"
-      className="relative overflow-hidden bg-gradient-to-b from-verdeEscuro to-verdeTinta"
-    >
-      {/* Como no protótipo: abertura verde escura de ponta a ponta, título grande em
-          areia e o elemento radial da marca como marca d'água à direita. */}
+    <section id="inicio" className="relative overflow-hidden bg-gradient-to-b from-verdeEscuro to-verdeTinta">
+      {/* Sol grande em marca d'água à direita, como no protótipo. */}
       <img
         src="/marca/el-05.svg"
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute -right-16 top-10 w-[300px] opacity-[0.14] invert sistema:right-[8%] sistema:top-16 sistema:w-[440px]"
+        className={`pointer-events-none absolute -right-24 top-1/2 w-[340px] -translate-y-1/2 opacity-[0.14] sistema:right-[4%] sistema:w-[560px] ${SOL_CLARO}`}
       />
 
-      <div className="relative mx-auto flex min-h-[78vh] max-w-conteudo flex-col justify-end px-5 pb-20 pt-28 sistema:pb-24">
-        <p className="rotulo-portal text-verdeClaro">Projeto Nativas · CERES/UFRN · Caicó, RN</p>
+      <div className="relative mx-auto flex max-w-conteudo flex-col justify-end px-5 pb-16 pt-16 sistema:min-h-[640px] sistema:pb-20 sistema:pt-20">
+        <p className="rotulo-portal flex items-center gap-2 text-verdeClaro">
+          <img src="/marca/el-05.svg" alt="" aria-hidden="true" className={`h-4 w-4 opacity-80 ${SOL_CLARO}`} />
+          Projeto Nativas · CERES/UFRN · Caicó, RN
+        </p>
 
-        <h1 className="mt-5 max-w-[10ch] break-words text-[clamp(38px,10vw,128px)] uppercase leading-[0.92] tracking-tituloForte text-areia">
-          Natureza viva e forte
+        <h1
+          aria-label="Natureza viva e forte"
+          className="mt-6 font-display text-[clamp(52px,12vw,140px)] font-extrabold uppercase leading-[0.9] tracking-tituloForte text-areia"
+        >
+          <span aria-hidden="true" className="block">Natureza</span>
+          <span aria-hidden="true" className="block">Viva e</span>
+          <span aria-hidden="true" className="flex items-center">
+            F
+            <img
+              src="/marca/el-05.svg"
+              alt=""
+              className={`mx-[0.02em] inline-block h-[0.86em] w-[0.86em] ${SOL_CLARO}`}
+            />
+            rte
+          </span>
         </h1>
 
-        <p className="mt-6 max-w-[44ch] text-18 text-verdePalido sistema:text-[22px]">
-          Agir agroecológico para a sustentabilidade na Caatinga. Coletamos sementes de espécies
-          nativas, produzimos mudas no viveiro e replantamos na região do Seridó.
+        <p className="mt-8 max-w-[32ch] text-18 text-verdePalido sistema:text-[22px]">
+          Agir agroecológico para a sustentabilidade na Caatinga.
         </p>
 
         <div className="mt-8 flex flex-wrap gap-3">
-          <a href="#acervo">
-            <Botao variante="primario">Conheça o acervo</Botao>
-          </a>
+          <Link
+            to="/acervo"
+            className="inline-flex min-h-toque items-center rounded-botao bg-verde px-5 text-17 text-verdeTinta hover:bg-verdeHover"
+          >
+            Conheça o acervo
+          </Link>
           <a
             href="#mapa"
             className="inline-flex min-h-toque items-center rounded-botao border border-areia/70 px-5 text-17 text-areia hover:bg-areia/10"
@@ -148,21 +91,43 @@ function Inicio() {
 }
 
 function Sobre() {
-  return (
-    <section id="sobre" className="mx-auto max-w-conteudo px-5 py-20">
-      <p className="rotulo-portal text-madeira">Sobre</p>
-      <h2 className="mt-4 text-subtitulo">Quem faz o Projeto Nativas</h2>
+  const etiquetas = ["UFRN", "CERES · Caicó", "EMCM", "Voluntários"];
 
-      <div className="mt-4 max-w-[60ch] space-y-4 text-17 text-tintaCard">
-        <p>
-          O Projeto Nativas cultiva e documenta espécies da Caatinga. Coletamos sementes, produzimos mudas e fazemos plantios, e registramos cada etapa para que o trabalho com cada espécie fique acessível a quem quiser consultar.
-        </p>
-        <p>
-          O projeto nasceu na Universidade Federal do Rio Grande do Norte (UFRN) e é desenvolvido no Centro de Ensino Superior do Seridó (CERES), em Caicó, com apoio da EMCM.
-        </p>
-        <p>
-          Quem faz tudo isso acontecer são os voluntários: estudantes, professores e pessoas da comunidade que dedicam seu tempo às coletas, ao viveiro e aos plantios.
-        </p>
+  return (
+    <section id="sobre" className="mx-auto max-w-conteudo px-5 py-20 sistema:py-24">
+      <div className="grid gap-8 sistema:grid-cols-2 sistema:gap-16">
+        <div>
+          <p className="rotulo-portal text-madeira">Sobre o projeto</p>
+          <h2 className="mt-4 text-titulo leading-[1.08]">
+            Da semente ao <span className="destaque">plantio</span> definitivo, com quem vive o sertão.
+          </h2>
+        </div>
+
+        <div className="space-y-4 text-17 text-tintaCard sistema:pt-10">
+          <p>
+            O Nativas é um projeto de extensão universitária do Centro de Ensino Superior do Seridó (
+            <LinkExterno href={linkCeres}>CERES</LinkExterno>/<LinkExterno href={linkUfrn}>UFRN</LinkExterno>
+            ), em Caicó. Coletamos sementes de árvores matrizes espalhadas pelo Seridó, produzimos mudas
+            de espécies nativas da Caatinga no viveiro do campus e as levamos a plantios definitivos,
+            acompanhando cada lote por etiqueta.
+          </p>
+          <p>
+            O trabalho é feito por estudantes, docentes e técnicos da{" "}
+            <LinkExterno href={linkUfrn}>UFRN</LinkExterno>, com apoio da EMCM e de voluntários da
+            comunidade. Cada coleta, semeadura e plantio é registrado, e é desse registro que saem os
+            números e o mapa deste portal.
+          </p>
+          <ul className="flex flex-wrap gap-2 pt-2">
+            {etiquetas.map((etiqueta) => (
+              <li
+                key={etiqueta}
+                className="rounded-campo border border-bordaForte bg-white px-3 py-1 font-mono text-12 uppercase tracking-rotulo text-madeira"
+              >
+                {etiqueta}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );
@@ -171,7 +136,7 @@ function Sobre() {
 function Acoes() {
   const acoes = [
     {
-      titulo: "Coleta",
+      titulo: "Coleta de sementes",
       descricao: "Reunimos sementes de espécies nativas em áreas de Caatinga, com registro do local e da data.",
     },
     {
@@ -199,24 +164,36 @@ function Acoes() {
       descricao: "Recebemos escolas e grupos para conhecer o viveiro e as espécies da região.",
     },
   ];
-  
+
   return (
-    <section id="acoes" className="mx-auto max-w-conteudo px-5 py-20">
-      <p className="rotulo-portal text-madeira">Nossas ações</p>
-      <h2 className="mt-4 text-subtitulo">O que o projeto faz</h2>
-      <ul className="mt-8 grid gap-4 sistema:grid-cols-3">
-        {acoes.map((acao) => (
-          <li key={acao.titulo}>
-            <CardAcao titulo={acao.titulo} descricao={acao.descricao} />
-          </li>
-        ))}
-      </ul>
+    <section id="acoes" className="border-t border-borda">
+      <div className="mx-auto max-w-conteudo px-5 py-20 sistema:py-24">
+        <p className="rotulo-portal text-madeira">Nossas ações</p>
+        <div className="mt-4 flex flex-col gap-4 sistema:flex-row sistema:items-end sistema:justify-between">
+          <h2 className="text-titulo leading-[1.08]">
+            Sete frentes, um <span className="destaque">ciclo</span>
+          </h2>
+          <p className="max-w-[44ch] text-16 text-tintaCard">
+            Cada etapa alimenta a seguinte: o que é coletado vira muda, o que é plantado vira matriz.
+          </p>
+        </div>
+
+        <ol className="mt-10 grid gap-4 sm:grid-cols-2 sistema:grid-cols-4">
+          {acoes.map((acao, indice) => (
+            <li key={acao.titulo} className="rounded-cartao border border-borda bg-areiaColuna p-5">
+              <p className="font-mono text-12 text-cinzaMeta">{String(indice + 1).padStart(2, "0")}</p>
+              <h3 className="mt-3 text-18 text-verdeEscuro">{acao.titulo}</h3>
+              <p className="mt-2 text-14 text-tintaCard">{acao.descricao}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }
 
 /**
- * Os quatro contadores do portal — RN-07.
+ * Os quatro contadores do portal (RN-07).
  *
  * Esta é a seção que prova que o portal e o sistema são o mesmo dado: os
  * números vêm de GET /publico/metricas, calculados dos registros reais do
@@ -245,12 +222,12 @@ function Contadores() {
         src="/marca/el-05.svg"
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute -left-20 bottom-[-80px] w-[380px] opacity-[0.14]"
+        className={`pointer-events-none absolute -left-24 top-[-60px] w-[360px] opacity-[0.12] ${SOL_CLARO}`}
       />
 
       <div className="relative mx-auto max-w-conteudo px-5 py-20">
         <p className="rotulo-portal text-verdeClaro">Números do projeto</p>
-        <h2 className="mt-4 text-subtitulo text-areia">Tudo o que está aqui foi registrado no viveiro</h2>
+        <h2 className="sr-only">Números do projeto</h2>
 
         {erro ? (
           <p className="mt-8 rounded-cartao bg-madeiraTint px-4 py-3 text-15 text-madeira">
@@ -258,108 +235,203 @@ function Contadores() {
           </p>
         ) : null}
 
-        <div className="mt-10 grid grid-cols-2 gap-4 sistema:grid-cols-4 sistema:gap-6">
+        <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-10 sistema:grid-cols-4">
           {itens.map((item) => (
-            <div key={item.rotulo}>
-              <p className="font-display text-30 tracking-tituloForte text-areia sistema:text-[44px]">
-                {item.valor === undefined ? "—" : item.valor.toLocaleString("pt-BR")}
-              </p>
-              <p className="mt-2 font-mono text-12 uppercase tracking-rotuloPortal text-verdePalido">
-                {item.rotulo}
-              </p>
+            <div key={item.rotulo} className="flex flex-col border-t border-verdeClaro/40 pt-5">
+              <dd className="order-1 font-display text-[40px] font-extrabold leading-none tracking-tituloForte text-verdeClaro sistema:text-[64px]">
+                {item.valor === undefined ? "..." : item.valor.toLocaleString("pt-BR")}
+              </dd>
+              <dt className="order-2 mt-3 text-15 text-areia">{item.rotulo}</dt>
             </div>
           ))}
-        </div>
+        </dl>
+
+        <p className="mt-10 flex items-center gap-2 font-mono text-12 text-verdePalido">
+          <span aria-hidden="true" className="inline-block h-2 w-2 rounded-full bg-verdeClaro" />
+          atualizado automaticamente a partir dos registros do viveiro
+        </p>
       </div>
     </section>
   );
 }
 
 function AcervoEmDestaque() {
+  const [especies, setEspecies] = useState<EspecieDoAcervo[] | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+
+  useEffect(() => {
+    listarEspeciesPublicas()
+      .then(setEspecies)
+      .catch((problema: ErroDaApi) => setErro(problema.message));
+  }, []);
+
   return (
-    <section id="acervo" className="mx-auto max-w-conteudo px-5 py-20">
-      <p className="rotulo-portal text-madeira">Acervo</p>
-      <h2 className="mt-4 text-subtitulo">
-        As <span className="destaque">espécies</span> que cultivamos
-      </h2>
-      <p className="mt-4 max-w-[60ch] text-17 text-tintaCard">
-        Cada espécie tem uma página com as informações botânicas e com o que o projeto já fez com
-        ela: coletas, mudas produzidas e plantios.
-      </p>
-
-      <div className="mt-8 grid gap-4 sistema:grid-cols-3">
-        {["Angico", "Mandacaru", "Umbuzeiro"].map((nome) => (
-          <Card key={nome}>
-            <div className="mb-4 h-32 rounded-campo bg-areiaEscura" aria-hidden="true" />
-            <p className="rotulo">Espécie</p>
-            <p className="mt-2 font-display text-24 tracking-titulo text-verdeEscuro">{nome}</p>
-            <p className="mt-1 text-14 text-cinzaMeta">Nativa da Caatinga, cultivada no viveiro.</p>
-          </Card>
-        ))}
-      </div>
-
-      <div className="mt-8">
-        <Link to="/acervo">
-          <Botao variante="secundario">Ver o acervo completo</Botao>
+    <section id="acervo" className="mx-auto max-w-conteudo px-5 py-20 sistema:py-24">
+      <p className="rotulo-portal text-madeira">Acervo em destaque</p>
+      <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+        <h2 className="text-titulo leading-[1.08]">
+          As <span className="destaque">espécies</span> que cultivamos
+        </h2>
+        <Link
+          to="/acervo"
+          className="inline-flex min-h-toque shrink-0 items-center self-start rounded-botao bg-verde px-5 text-16 text-verdeTinta hover:bg-verdeHover sm:self-auto"
+        >
+          Ver todas as espécies
         </Link>
       </div>
+
+      {erro ? (
+        <p className="mt-8 rounded-cartao bg-madeiraTint px-4 py-3 text-15 text-madeira">
+          As espécies não carregaram agora: {erro}
+        </p>
+      ) : null}
+
+      {especies === null && !erro ? <p className="mt-8 text-15 text-cinza">Carregando espécies...</p> : null}
+
+      {especies !== null && especies.length === 0 ? (
+        <p className="mt-8 text-15 text-cinza">Ainda não há espécie cadastrada no acervo.</p>
+      ) : null}
+
+      {especies && especies.length > 0 ? (
+        <ul className="mt-10 grid grid-cols-2 gap-4 sistema:grid-cols-4">
+          {especies.slice(0, 8).map((especie) => (
+            <li key={especie.id}>
+              <Link
+                to={`/acervo/${especie.id}`}
+                className="group block h-full overflow-hidden rounded-cartao border border-borda bg-white transition-colors hover:border-verde"
+              >
+                <div className="flex aspect-[4/3] items-center justify-center bg-areiaEscura text-placeholder">
+                  {especie.fotoPrincipalUrl ? (
+                    <img
+                      src={especie.fotoPrincipalUrl}
+                      alt={especie.nomeComum}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <IconeFoto />
+                  )}
+                </div>
+                <div className="p-4">
+                  <p className="font-display text-16 tracking-titulo text-verdeEscuro group-hover:underline sistema:text-18">
+                    {especie.nomeComum}
+                  </p>
+                  <p className="mt-1 text-14 italic text-cinza">{especie.nomeCientifico}</p>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </section>
+  );
+}
+
+type LinkDeParceiro = { tipo: "site" | "instagram"; url: string };
+type Parceiro = { nome: string; descricao?: string; logo?: string; links: LinkDeParceiro[] };
+
+const parceiros: Parceiro[] = [
+  { nome: "Ilha Zero", links: [{ tipo: "instagram", url: "https://www.instagram.com/ilhazero/" }] },
+  {
+    nome: "DMA",
+    descricao: "Diretoria de Meio Ambiente da UFRN",
+    links: [{ tipo: "site", url: "https://meioambiente.ufrn.br/infra.html" }],
+  },
+  {
+    nome: "Sabugi Ambiental",
+    links: [
+      { tipo: "site", url: "https://www.sabugiambiental.com.br/" },
+      { tipo: "instagram", url: "https://www.instagram.com/sabugiambiental/" },
+    ],
+  },
+  { nome: "Arboriza Caicó", links: [{ tipo: "instagram", url: "https://www.instagram.com/arborizacaico/" }] },
+  { nome: "Café nos Matos", links: [{ tipo: "instagram", url: "https://www.instagram.com/p/ChKQ95_ORFV/" }] },
+  {
+    nome: "CERES",
+    descricao: "Centro de Ensino Superior do Seridó",
+    logo: "/parceiros/ufrn-brasao.png",
+    links: [{ tipo: "site", url: "https://www.ceres.ufrn.br/" }],
+  },
+  {
+    nome: "UFRN",
+    descricao: "Universidade Federal do Rio Grande do Norte",
+    logo: "/parceiros/ufrn-logo.png",
+    links: [{ tipo: "site", url: "https://ufrn.br/" }],
+  },
+  { nome: "PROEX", descricao: "Pró-Reitoria de Extensão da UFRN", links: [{ tipo: "instagram", url: "https://www.instagram.com/proexufrn/" }] },
+];
+
+function IconeDoLink({ tipo }: { tipo: LinkDeParceiro["tipo"] }) {
+  return tipo === "instagram" ? <IconeInstagram /> : <IconeGlobo />;
+}
+
+function rotuloDoLink(parceiro: Parceiro, link: LinkDeParceiro) {
+  return `${link.tipo === "instagram" ? "Instagram" : "Site"} de ${parceiro.nome} (abre em nova aba)`;
+}
+
+function ConteudoDoParceiro({ parceiro }: { parceiro: Parceiro }) {
+  return (
+    <>
+      {parceiro.logo ? (
+        <img src={parceiro.logo} alt="" aria-hidden="true" className="h-10 w-auto max-w-[96px] object-contain" />
+      ) : null}
+      <span className="font-display text-16 tracking-titulo text-madeira">{parceiro.nome}</span>
+      {parceiro.descricao ? <span className="text-13 text-cinza">{parceiro.descricao}</span> : null}
+    </>
   );
 }
 
 function Parceiros() {
-  const parceiros = [
-    "Arboriza Caicó",
-    "Ilha Zero",
-    "Sabugi Ambiental",
-    "Café nos Matos",
-    "UFRN",
-    "CERES",
-    "DMA",
-    "PROEX",
-  ];
+  const classeCartao =
+    "flex h-full min-h-[128px] flex-col items-center justify-center gap-2 rounded-cartao border border-borda bg-white px-4 py-5 text-center";
 
   return (
-    <section id="parceiros" className="border-y border-borda bg-areiaEscura">
-      <div className="mx-auto max-w-conteudo px-5 py-16">
-        <p className="rotulo-portal text-madeira">Parceiros</p>
-        <h2 className="mt-4 text-subtitulo">Quem caminha junto</h2>
+    <section id="parceiros" className="border-t border-borda">
+      <div className="mx-auto max-w-conteudo px-5 py-20">
+        <p className="rotulo-portal text-madeira">Parceiros e apoio</p>
+        <h2 className="sr-only">Parceiros e apoio</h2>
 
-        <ul className="mt-8 grid grid-cols-2 gap-4 sistema:grid-cols-4">
-          {parceiros.map((parceiro) => (
-            <li
-              key={parceiro}
-              className="flex min-h-[72px] items-center justify-center rounded-cartao border border-borda bg-white px-4 text-center text-15 text-tintaCard"
-            >
-              {parceiro}
-            </li>
-          ))}
+        <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 sistema:grid-cols-4">
+          {parceiros.map((parceiro) =>
+            parceiro.links.length === 1 ? (
+              <li key={parceiro.nome}>
+                <a
+                  href={parceiro.links[0].url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={rotuloDoLink(parceiro, parceiro.links[0])}
+                  className={`${classeCartao} relative transition-colors hover:border-verde`}
+                >
+                  <ConteudoDoParceiro parceiro={parceiro} />
+                  <span className="absolute right-3 top-3 text-verdeEscuro">
+                    <IconeDoLink tipo={parceiro.links[0].tipo} />
+                  </span>
+                </a>
+              </li>
+            ) : (
+              <li key={parceiro.nome}>
+                <div className={classeCartao}>
+                  <ConteudoDoParceiro parceiro={parceiro} />
+                  <div className="mt-1 flex gap-2">
+                    {parceiro.links.map((link) => (
+                      <a
+                        key={link.url}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={rotuloDoLink(parceiro, link)}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-bordaForte text-verdeEscuro hover:border-verde hover:bg-broto"
+                      >
+                        <IconeDoLink tipo={link.tipo} />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </li>
+            ),
+          )}
         </ul>
       </div>
     </section>
-  );
-}
-
-function Rodape() {
-  return (
-    <footer className="bg-verdeTinta">
-      <div className="mx-auto max-w-conteudo px-5 py-14">
-        <img
-          src="/marca/slogan-branco.svg"
-          alt="Natureza viva e forte"
-          role="img"
-          className="h-10 w-auto"
-        />
-
-        <p className="mt-6 max-w-[60ch] text-15 text-verdePalido">
-          Projeto Nativas — projeto de extensão do CERES/UFRN, em Caicó, Rio Grande do Norte.
-          Coleta de sementes, produção de mudas e replantio de espécies nativas da Caatinga.
-        </p>
-
-        <p className="mt-8 font-mono text-12 uppercase tracking-rotuloPortal text-verdeClaro">
-          CERES · UFRN · Caicó-RN
-        </p>
-      </div>
-    </footer>
   );
 }

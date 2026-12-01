@@ -1,6 +1,6 @@
-# Licença do repositório: opções (rascunho)
+# Licença do repositório
 
-**Status:** aguardando decisão do time. Nenhum arquivo `LICENSE` foi criado.
+**Status:** decidido em 30/11/2026: MIT (ver "Decisão" no fim). As opções avaliadas ficam abaixo como registro.
 **Data:** 2026-11-23.
 **Este texto não é parecer jurídico.** Ele organiza a decisão; os pontos de compatibilidade e de
 titularidade precisam de confirmação de quem responde por isso na UFRN ou de um profissional.
@@ -85,11 +85,6 @@ continuem abertas, a saída mais simples é a opção 1 acima.
 
 ## Decisão
 
-- [ ] Licença escolhida: ____
-- [ ] Pedro de acordo
-- [ ] Chistian de acordo
-- [ ] Levy de acordo
-- [ ] Coordenação consultada, em ____ (data), resposta: ____
-- [ ] Ressalvas adicionadas ao README, depois do merge do PR #54, que também altera esse arquivo
-- [ ] Aviso de terceiros com o texto da Hippocratic 2.1 incluído no build do front
-- [ ] Arquivo `LICENSE` criado com o texto oficial, ano e titulares
+- [x] Licença escolhida: **MIT**, arquivo [`LICENSE`](../LICENSE) na raiz, em 30/11/2026, com as ressalvas 1 e 2 no README.
+- [ ] Coordenação consultada antes da publicação no servidor da UFRN.
+- [ ] Aviso de terceiros com o texto da Hippocratic 2.1 incluído no build do front antes da primeira implantação.

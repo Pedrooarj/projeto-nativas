@@ -1,18 +1,27 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { buscarMetricas, ErroDaApi, type Metricas } from "../../lib/api";
+import { buscarMetricas, ErroDaApi, listarColetas, type Coleta, type Metricas } from "../../lib/api";
+import { formatarData } from "../../lib/datas";
 import { useAuth } from "../../lib/auth";
 
 export function VisaoGeral() {
   const { usuario } = useAuth();
   const [metricas, setMetricas] = useState<Metricas | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [coletas, setColetas] = useState<Coleta[]>([]);
 
   useEffect(() => {
     buscarMetricas()
       .then(setMetricas)
       .catch((problema: ErroDaApi) => setErro(problema.message));
+    listarColetas()
+      .then(setColetas)
+      .catch(() => setColetas([]));
   }, []);
+
+  const ultimasColetas = [...coletas]
+    .sort((a, b) => b.dataColeta.localeCompare(a.dataColeta))
+    .slice(0, 5);
 
   const indicadores = [
     { rotulo: "Mudas no viveiro", valor: metricas?.mudasNoViveiro, nota: "vivas nos lotes em andamento" },
@@ -50,6 +59,33 @@ export function VisaoGeral() {
           </div>
         ))}
       </dl>
+
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-24 text-tinta">Últimos registros</h2>
+        <Link
+          to="/sistema/coletas"
+          className="inline-flex min-h-toque items-center rounded-botao bg-verde px-5 text-16 font-semibold text-verdeTinta hover:bg-verdeHover"
+        >
+          + Registrar coleta
+        </Link>
+      </div>
+      {ultimasColetas.length === 0 ? (
+        <p className="mt-4 rounded-cartao border border-dashed border-bordaForte bg-white px-4 py-5 text-14 text-cinza">
+          Nenhuma coleta registrada ainda.
+        </p>
+      ) : (
+        <ul className="mt-4 flex flex-col overflow-hidden rounded-cartao border border-borda bg-white">
+          {ultimasColetas.map((coleta) => (
+            <li key={coleta.id} className="flex flex-wrap items-center gap-4 border-b border-borda px-5 py-4 last:border-b-0">
+              <span className="rounded-campo bg-broto px-3 py-1 font-mono text-13 text-verdeEscuro">coleta</span>
+              <span className="flex-1 text-15 text-tinta">
+                {coleta.qtdSementes} sementes de {coleta.especie.nomeComum}
+              </span>
+              <span className="font-mono text-12 text-cinzaMeta">{formatarData(coleta.dataColeta)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <h2 className="mt-10 text-18">Atalhos</h2>
       <ul className="mt-4 grid gap-3 sistema:grid-cols-3">

@@ -1,9 +1,11 @@
+import { BotaoFiltros } from "../../componentes/ui/BotaoFiltros";
 import { Link } from "react-router-dom";
 import { Card } from "../../componentes/ui/Card";
 import { useEffect, useState } from "react";
 import { Botao } from "../../componentes/ui/Botao";
 import { CabecalhoPublico } from "../../componentes/publico/CabecalhoPublico";
 import { RodapePublico } from "../../componentes/publico/RodapePublico";
+import { Paginacao, usePaginacao } from "../../componentes/ui/Paginacao";
 import { ErroDaApi, listarEspeciesPublicas, type EspecieDoAcervo } from "../../lib/api";
 
 /**Serve para normalizar o texto, tirando acentos e maiúsculas das palavras
@@ -55,6 +57,9 @@ export function Acervo() {
   // Serve para escolher a mensagem de "nada encontrado"
   const temFiltro = busca !== "" || familia !== "";
 
+  // 12 cartões por página: fecha 4 linhas certinhas na grade de 3 colunas.
+  const paginacao = usePaginacao(filtradas, 12, `${termo}|${familia}`);
+
   function limparFiltros() {
     setBusca("");
     setFamilia("");
@@ -72,8 +77,8 @@ export function Acervo() {
       </h1>
 
       {/* Busca e filtro numa linha só, como no protótipo; os rótulos ficam para leitor de tela. */}
-      <div className="mt-8 grid gap-3 sistema:grid-cols-[1fr_auto]">
-        <div className="relative">
+      <div className="mt-8 flex items-center gap-3">
+        <div className="relative min-w-0 flex-1">
           <label htmlFor="busca" className="sr-only">Buscar por nome comum ou científico</label>
           <svg
             aria-hidden="true"
@@ -96,20 +101,20 @@ export function Acervo() {
             />
         </div>
 
-        <div>
-          <label htmlFor="familia" className="sr-only">Família botânica</label>
+        <BotaoFiltros ativos={familia ? 1 : 0}>
+          <label htmlFor="familia" className="rotulo">Família botânica</label>
           <select 
             id="familia"
             value={familia}
             onChange={(evento) => setFamilia(evento.target.value)}
-            className="min-h-toque w-full rounded-campo border border-bordaForte bg-white px-4 font-mono text-14 text-verdeEscuro sistema:w-auto"
+            className="min-h-toque w-full rounded-campo border border-bordaForte bg-white px-4 font-mono text-14 text-verdeEscuro"
           >
             <option value="">Todas as famílias</option>
             {familias.map((nome) => (
               <option key={nome} value={nome}>{nome}</option>
             ))}
             </select>
-        </div>
+        </BotaoFiltros>
       </div>
 
       {erro ? (
@@ -158,7 +163,7 @@ export function Acervo() {
             </p>
 
             <ul className="mt-4 grid gap-4 sistema:grid-cols-3">
-              {filtradas.map((especie) => (
+              {paginacao.itens.map((especie) => (
                 <li key={especie.id}>
                   <Link to={`/acervo/${especie.id}`} className="block h-full">
                     <Card className="h-full">
@@ -185,6 +190,11 @@ export function Acervo() {
                 </li>
               ))}
             </ul>
+            <Paginacao
+              pagina={paginacao.pagina}
+              totalDePaginas={paginacao.totalDePaginas}
+              irPara={paginacao.irPara}
+            />
           </>
         )}
       </div>

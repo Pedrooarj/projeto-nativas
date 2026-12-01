@@ -104,6 +104,32 @@ function Janela({
   );
 }
 
+function plural(n: number, singular: string, varios: string) {
+  return `${n.toLocaleString("pt-BR")} ${n === 1 ? singular : varios}`;
+}
+
+/**
+ * Título com os números reais do mapa: "N plantios de X espécies em Y locais".
+ * Local conta coordenadas distintas. Sem plantio registrado, fica o título fixo.
+ */
+function TituloDoMapa({ pontos }: { pontos: Pontos | null }) {
+  const classe = "mt-4 text-titulo leading-[1.08]";
+
+  if (!pontos || pontos.plantios.length === 0) {
+    return <h2 className={classe}>Onde coletamos e onde plantamos</h2>;
+  }
+
+  const especies = new Set(pontos.plantios.map((plantio) => plantio.especie.id)).size;
+  const locais = new Set(pontos.plantios.map((plantio) => `${plantio.lat},${plantio.lng}`)).size;
+
+  return (
+    <h2 className={classe}>
+      <span className="destaque">{plural(pontos.plantios.length, "plantio", "plantios")}</span> de{" "}
+      {plural(especies, "espécie", "espécies")} em {plural(locais, "local", "locais")}
+    </h2>
+  );
+}
+
 /**
  * Mapa do portal: matrizes (estrela azul) e plantios definitivos (ponto azul
  * com borda branca), vindos de GET /publico/mapa.
@@ -123,7 +149,7 @@ export function MapaPublico() {
   return (
     <section id="mapa" className="mx-auto max-w-conteudo px-5 py-20">
       <p className="rotulo-portal text-madeira">Mapa</p>
-      <h2 className="mt-4 text-subtitulo">Onde coletamos e onde plantamos</h2>
+      <TituloDoMapa pontos={pontos} />
       <p className="mt-4 max-w-[60ch] text-17 text-tintaCard">
         Cada estrela é uma árvore matriz de onde vieram sementes. Cada ponto é um plantio
         definitivo de mudas que saíram do viveiro. Toque em um deles para ver a espécie e a data.
@@ -159,7 +185,9 @@ export function MapaPublico() {
         </p>
       ) : null}
 
-      <div className="relative z-0 mt-6 overflow-hidden rounded-cartao border border-borda">
+      <p className="mt-6 text-13 text-cinza">Clique no mapa para aproximar com a roda do mouse.</p>
+
+      <div className="relative z-0 mt-2 overflow-hidden rounded-cartao border border-borda">
         <MapContainer
           center={CAICO}
           zoom={12}
@@ -171,6 +199,7 @@ export function MapaPublico() {
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
 
+          <ZoomAoClicar />
           {pontos ? <EnquadrarPontos pontos={pontos} /> : null}
 
           {pontos?.matrizes.map((matriz) => (
@@ -198,4 +227,27 @@ export function MapaPublico() {
       </div>
     </section>
   );
+}
+
+/**
+ * A roda do mouse rola a página até a pessoa clicar no mapa. Depois do clique,
+ * a roda aproxima e afasta o mapa; ao sair com o mouse, volta a rolar a página.
+ */
+function ZoomAoClicar() {
+  const mapa = useMap();
+
+  useEffect(() => {
+    const ligar = () => mapa.scrollWheelZoom.enable();
+    const desligar = () => mapa.scrollWheelZoom.disable();
+    mapa.on("click", ligar);
+    mapa.on("focus", ligar);
+    mapa.on("mouseout", desligar);
+    return () => {
+      mapa.off("click", ligar);
+      mapa.off("focus", ligar);
+      mapa.off("mouseout", desligar);
+    };
+  }, [mapa]);
+
+  return null;
 }

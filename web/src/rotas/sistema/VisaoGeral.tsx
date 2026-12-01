@@ -1,30 +1,39 @@
 import { useEffect, useState } from "react";
-import { buscarMetricas, ErroDaApi, type Metricas } from "../../lib/api";
-import { Card } from "../../componentes/ui/Card";
+import { Link } from "react-router-dom";
+import { buscarMetricas, ErroDaApi, listarColetas, type Coleta, type Metricas } from "../../lib/api";
+import { formatarData } from "../../lib/datas";
 import { useAuth } from "../../lib/auth";
 
 export function VisaoGeral() {
   const { usuario } = useAuth();
   const [metricas, setMetricas] = useState<Metricas | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const [coletas, setColetas] = useState<Coleta[]>([]);
 
   useEffect(() => {
     buscarMetricas()
       .then(setMetricas)
       .catch((problema: ErroDaApi) => setErro(problema.message));
+    listarColetas()
+      .then(setColetas)
+      .catch(() => setColetas([]));
   }, []);
 
-  const contadores = [
-    { rotulo: "Sementes coletadas", valor: metricas?.sementesColetadas },
-    { rotulo: "Mudas no viveiro", valor: metricas?.mudasNoViveiro },
-    { rotulo: "Plantios definitivos", valor: metricas?.plantiosDefinitivos },
-    { rotulo: "Visitas recebidas", valor: metricas?.visitasRecebidas },
+  const ultimasColetas = [...coletas]
+    .sort((a, b) => b.dataColeta.localeCompare(a.dataColeta))
+    .slice(0, 5);
+
+  const indicadores = [
+    { rotulo: "Mudas no viveiro", valor: metricas?.mudasNoViveiro, nota: "vivas nos lotes em andamento" },
+    { rotulo: "Plantios definitivos", valor: metricas?.plantiosDefinitivos, nota: "lotes que chegaram ao local final" },
+    { rotulo: "Sementes coletadas", valor: metricas?.sementesColetadas, nota: "somando todas as coletas" },
+    { rotulo: "Visitas recebidas", valor: metricas?.visitasRecebidas, nota: "visitas registradas no sistema" },
   ];
 
   return (
     <div>
-      <p className="rotulo">Sistema do viveiro</p>
-      <h1 className="mt-3 text-30">Visão geral</h1>
+      <p className="rotulo">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+      <h1 className="mt-2 text-32 text-tinta sistema:text-[40px]">Visão geral</h1>
       <p className="mt-2 text-15 text-cinza">
         Bem-vindo, {usuario?.email}. Estes são os mesmos números que aparecem no portal.
       </p>
@@ -33,24 +42,45 @@ export function VisaoGeral() {
         <p className="mt-6 rounded-campo bg-madeiraTint px-4 py-3 text-15 text-madeira">{erro}</p>
       ) : null}
 
-      <div className="mt-8 grid grid-cols-2 gap-4 sistema:grid-cols-4">
-        {contadores.map((contador) => (
-          <Card key={contador.rotulo}>
-            <p className="font-display text-30 tracking-tituloForte text-verdeEscuro">
-              {contador.valor === undefined ? "—" : contador.valor.toLocaleString("pt-BR")}
-            </p>
-            <p className="rotulo mt-2">{contador.rotulo}</p>
-          </Card>
+      <dl className="mt-8 grid grid-cols-2 gap-4 sistema:grid-cols-4">
+        {indicadores.map((indicador) => (
+          <div key={indicador.rotulo} className="flex flex-col rounded-cartao border border-borda bg-white p-5">
+            <dt className="rotulo">{indicador.rotulo}</dt>
+            <dd className="mt-3 font-display text-[34px] font-extrabold leading-none tracking-tituloForte text-verdeEscuro sistema:text-[40px]">
+              {indicador.valor === undefined ? "..." : indicador.valor.toLocaleString("pt-BR")}
+            </dd>
+            <dd className="mt-2 text-13 text-cinza">{indicador.nota}</dd>
+          </div>
         ))}
-      </div>
+      </dl>
 
-      <Card className="mt-8 border-dashed">
-        <p className="rotulo">Em construção</p>
-        <p className="mt-3 max-w-[70ch] text-16 text-cinza">
-          Lista dos últimos registros do viveiro (coletas, lotes e transições recentes). Depende
-          dos endpoints de coletas e lotes.
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-24 text-tinta">Últimos registros</h2>
+        <Link
+          to="/sistema/coletas"
+          className="inline-flex min-h-toque items-center rounded-botao bg-verde px-5 text-16 font-semibold text-verdeTinta hover:bg-verdeHover"
+        >
+          + Registrar coleta
+        </Link>
+      </div>
+      {ultimasColetas.length === 0 ? (
+        <p className="mt-4 rounded-cartao border border-dashed border-bordaForte bg-white px-4 py-5 text-14 text-cinza">
+          Nenhuma coleta registrada ainda.
         </p>
-      </Card>
+      ) : (
+        <ul className="mt-4 flex flex-col overflow-hidden rounded-cartao border border-borda bg-white">
+          {ultimasColetas.map((coleta) => (
+            <li key={coleta.id} className="flex flex-wrap items-center gap-4 border-b border-borda px-5 py-4 last:border-b-0">
+              <span className="rounded-campo bg-broto px-3 py-1 font-mono text-13 text-verdeEscuro">coleta</span>
+              <span className="flex-1 text-15 text-tinta">
+                {coleta.qtdSementes} sementes de {coleta.especie.nomeComum}
+              </span>
+              <span className="font-mono text-12 text-cinzaMeta">{formatarData(coleta.dataColeta)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
     </div>
   );
 }

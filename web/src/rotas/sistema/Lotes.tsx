@@ -3,6 +3,7 @@ import { ModalTransicao } from "../../componentes/lotes/ModalTransicao";
 import { QuadroDeLotes } from "../../componentes/lotes/QuadroDeLotes";
 import { Botao } from "../../componentes/ui/Botao";
 import { Campo } from "../../componentes/ui/Campo";
+import { Modal } from "../../componentes/ui/Modal";
 import { Toast } from "../../componentes/ui/Toast";
 import { ModalDestino } from "../../componentes/lotes/ModalDestino";
 import {
@@ -32,6 +33,14 @@ import {
   type TipoDestino,
   type TipoRecipiente,
 } from "../../lib/dominio";
+import { IconeCano, IconeSaco, IconeSementeira, IconeTubete } from "../../componentes/ui/IconesSistema";
+
+function IconeRecipiente({ tipo }: { tipo: TipoRecipiente }) {
+  if (tipo === "TUBETE") return <IconeTubete />;
+  if (tipo === "SEMENTEIRA") return <IconeSementeira />;
+  if (tipo === "SACO") return <IconeSaco />;
+  return <IconeCano />;
+}
 
 /**
  * Cadastro de lote com etiqueta automática e registro do destino final (RN-04).
@@ -94,6 +103,8 @@ export function Lotes() {
   const [erroDoQuadro, setErroDoQuadro] = useState<string | null>(null);
   const [loteEmTransicao, setLoteEmTransicao] = useState<LoteDoQuadro | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [modalAberto, setModalAberto] = useState(false);
+  const [verTodosFinalizados, setVerTodosFinalizados] = useState(false);
 
   function carregarQuadro() {
     buscarQuadro()
@@ -122,6 +133,11 @@ export function Lotes() {
     setLoteParaDestino(null);
     setConfirmacaoDeDestino({ lote: loteAtualizado, tipo });
     carregarQuadro();
+  }
+
+  function abrirNovoLote() {
+    registrarOutro();
+    setModalAberto(true);
   }
 
   function registrarOutro() {
@@ -188,15 +204,28 @@ export function Lotes() {
 
   const coletaEscolhida = coletas.find((coleta) => coleta.id === formulario.coletaId);
 
+  // A coluna de finalizados mostra os mais recentes e abre o resto num botão.
+  const LIMITE_FINALIZADOS = 6;
+  const finalizados = quadro ? quadro.destinoFinal : [];
+  const quadroVisivel: Quadro | null = quadro
+    ? {
+        ...quadro,
+        destinoFinal: verTodosFinalizados ? finalizados : finalizados.slice(0, LIMITE_FINALIZADOS),
+      }
+    : null;
+
   return (
     <div>
-      <div>
-        <p className="rotulo">Sistema do viveiro</p>
-        <h1 className="mt-3 text-30">Lotes</h1>
-        <p className="mt-2 max-w-[60ch] text-15 text-cinza">
-          Acompanhe os lotes que estão no viveiro e registre o destino final de cada um. Para
-          começar um lote novo, escolha a coleta de origem.
-        </p>
+      <div className="flex flex-col gap-4 sistema:flex-row sistema:items-end sistema:justify-between">
+        <div>
+          <p className="rotulo">Quadro do viveiro</p>
+          <h1 className="mt-2 text-32 text-tinta sistema:text-[40px]">Lotes</h1>
+          <p className="mt-2 max-w-[60ch] text-15 text-cinza">
+            Acompanhe os lotes que estão no viveiro e registre o destino final de cada um.
+          </p>
+        </div>
+
+        <Botao onClick={abrirNovoLote}>+ Novo lote</Botao>
       </div>
 
       {erroDaLista ? (
@@ -218,9 +247,9 @@ export function Lotes() {
             </p>
           ) : null}
 
-          {quadro ? (
+          {quadroVisivel ? (
             <QuadroDeLotes
-              quadro={quadro}
+              quadro={quadroVisivel}
               aoAvancar={aoAvancarLote}
               aoRegistrarDestino={setLoteParaDestino}
             />
@@ -229,14 +258,18 @@ export function Lotes() {
               Carregando o quadro...
             </p>
           )}
+
+          {finalizados.length > LIMITE_FINALIZADOS ? (
+            <div className="mt-4">
+              <Botao variante="secundario" onClick={() => setVerTodosFinalizados((atual) => !atual)}>
+                {verTodosFinalizados
+                  ? "Mostrar menos lotes finalizados"
+                  : `Ver todos os ${finalizados.length} lotes finalizados`}
+              </Botao>
+            </div>
+          ) : null}
         </div>
       </section>
-
-      {!confirmacao ? (
-        <section className="mt-10">
-          <h2 className="text-22">Cadastrar lote</h2>
-        </section>
-      ) : null}
 
       {confirmacaoDeDestino ? (
         <ConfirmacaoDeDestino
@@ -246,20 +279,24 @@ export function Lotes() {
         />
       ) : null}
 
-      <div className="mt-10 max-w-[520px]">
-        <p className="rotulo">Novo lote</p>
-        <h2 className="mt-2 text-24">Cadastrar lote</h2>
-        <p className="mt-2 text-15 text-cinza">
+      <Modal aberto={modalAberto} titulo="Cadastrar lote" aoFechar={() => setModalAberto(false)}>
+        <p className="text-15 text-cinza">
           Ao salvar, o sistema gera a etiqueta que vai na plaqueta da bandeja.
         </p>
-      </div>
 
       {confirmacao ? (
-        <div role="status" className="mt-8 max-w-[520px] rounded-campo bg-azulTint px-5 py-5 text-azul">
-          <p className="text-15">Lote cadastrado. Escreva esta etiqueta na plaqueta:</p>
-          <p className="mt-3 font-mono text-30">{confirmacao.tagUnica}</p>
+        <div role="status" className="mt-6 text-center">
+          <p className="rotulo">Lote criado</p>
+          <p className="mt-2 font-mono text-[72px] leading-none tracking-tight text-verdeEscuro sistema:text-[96px]">
+            {confirmacao.tagUnica}
+          </p>
+          <p className="mt-4 font-display text-24 tracking-titulo text-tinta">{confirmacao.especie.nomeComum}</p>
 
-          <dl className="mt-4 flex flex-col gap-1 text-15">
+          <p className="mx-auto mt-5 max-w-[440px] rounded-cartao border border-borda bg-white px-5 py-4 text-left text-15 text-tinta">
+            Anote a etiqueta <span className="font-mono">{confirmacao.tagUnica}</span> na plaqueta do recipiente.
+          </p>
+
+          <dl className="mt-4 flex flex-col gap-1 text-14 text-cinza">
             <div>
               <dt className="inline">Espécie: </dt>
               <dd className="inline">{confirmacao.especie.nomeComum}</dd>
@@ -274,12 +311,12 @@ export function Lotes() {
             </div>
           </dl>
 
-          <div className="mt-5">
-            <Botao onClick={registrarOutro}>Registrar outro lote</Botao>
+          <div className="mx-auto mt-6 max-w-[440px]">
+            <Botao larguraTotal onClick={registrarOutro}>Registrar outro lote</Botao>
           </div>
         </div>
       ) : (
-        <form onSubmit={salvar} className="mt-8 flex max-w-[520px] flex-col gap-5">
+        <form onSubmit={salvar} className="mt-6 flex flex-col gap-5">
           <div>
             <label htmlFor="coletaId" className="text-15 text-cinza">
               Coleta de origem
@@ -325,45 +362,55 @@ export function Lotes() {
             aoMudar={(valor) => mudarCampo("dataPlantio", valor)}
           />
 
-          <div>
-            <label htmlFor="tipoRecipiente" className="text-15 text-cinza">
-              Recipiente
-            </label>
-            <select
-              id="tipoRecipiente"
-              value={formulario.tipoRecipiente}
-              onChange={(evento) => mudarCampo("tipoRecipiente", evento.target.value)}
-              required
-              className={classeDoSelect}
-            >
-              <option value="">Selecione...</option>
+          <fieldset>
+            <legend className="rotulo mb-2">Recipiente *</legend>
+            <div className="grid grid-cols-2 gap-2">
               {recipientes.map((valor) => (
-                <option key={valor} value={valor}>
-                  {rotuloRecipiente[valor]}
-                </option>
+                <label
+                  key={valor}
+                  className={["segmento", formulario.tipoRecipiente === valor ? "segmento-ativo" : ""].join(" ")}
+                >
+                  <input
+                    type="radio"
+                    name="tipoRecipiente"
+                    value={valor}
+                    checked={formulario.tipoRecipiente === valor}
+                    onChange={(evento) => mudarCampo("tipoRecipiente", evento.target.value)}
+                    required
+                    className="sr-only"
+                  />
+                  <IconeRecipiente tipo={valor} />
+                  <span>{rotuloRecipiente[valor]}</span>
+                </label>
               ))}
-            </select>
-          </div>
+            </div>
+          </fieldset>
 
-          <div>
-            <label htmlFor="tratamentoSemente" className="text-15 text-cinza">
-              Tratamento de dormência
-            </label>
-            <select
-              id="tratamentoSemente"
-              value={formulario.tratamentoSemente}
-              onChange={(evento) => mudarCampo("tratamentoSemente", evento.target.value)}
-              required
-              className={classeDoSelect}
-            >
-              <option value="">Selecione...</option>
+          <fieldset>
+            <legend className="rotulo mb-2">Tratamento de dormência *</legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {tratamentos.map((valor) => (
-                <option key={valor} value={valor}>
-                  {rotuloMetodoQuebra[valor]}
-                </option>
+                <label
+                  key={valor}
+                  className={[
+                    "segmento min-h-[48px]",
+                    formulario.tratamentoSemente === valor ? "segmento-ativo" : "",
+                  ].join(" ")}
+                >
+                  <input
+                    type="radio"
+                    name="tratamentoSemente"
+                    value={valor}
+                    checked={formulario.tratamentoSemente === valor}
+                    onChange={(evento) => mudarCampo("tratamentoSemente", evento.target.value)}
+                    required
+                    className="sr-only"
+                  />
+                  <span>{rotuloMetodoQuebra[valor]}</span>
+                </label>
               ))}
-            </select>
-          </div>
+            </div>
+          </fieldset>
 
           <div>
             <label htmlFor="substratoId" className="text-15 text-cinza">
@@ -453,6 +500,7 @@ export function Lotes() {
           </Botao>
         </form>
       )}
+      </Modal>
 
       {loteEmTransicao ? (
         <ModalTransicao

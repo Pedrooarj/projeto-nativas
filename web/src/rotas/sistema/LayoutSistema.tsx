@@ -1,34 +1,48 @@
+import type { ReactNode } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../../lib/auth";
+import {
+  IconeAjustes,
+  IconeCasa,
+  IconeColunas,
+  IconeFolha,
+  IconePessoas,
+  IconeSair,
+  IconeSemente,
+} from "../../componentes/ui/IconesSistema";
 
-const itensDeNavegacao = [
-  { para: "/sistema", texto: "Visão geral", fim: true },
-  { para: "/sistema/coletas", texto: "Sementes", fim: false },
-  { para: "/sistema/lotes", texto: "Lotes", fim: false },
-  { para: "/sistema/especies", texto: "Espécies", fim: false },
-  { para: "/sistema/visitas", texto: "Visitas", fim: false },
-  { para: "/sistema/configuracoes", texto: "Ajustes", fim: false },
+const itensDeNavegacao: { para: string; texto: string; fim: boolean; icone: ReactNode }[] = [
+  { para: "/sistema", texto: "Visão geral", fim: true, icone: <IconeCasa /> },
+  { para: "/sistema/coletas", texto: "Sementes", fim: false, icone: <IconeSemente /> },
+  { para: "/sistema/lotes", texto: "Lotes", fim: false, icone: <IconeColunas /> },
+  { para: "/sistema/especies", texto: "Espécies", fim: false, icone: <IconeFolha /> },
+  { para: "/sistema/visitas", texto: "Visitas", fim: false, icone: <IconePessoas /> },
+  { para: "/sistema/configuracoes", texto: "Ajustes", fim: false, icone: <IconeAjustes /> },
 ];
 
 /**
  * Navegação inferior fixa no celular, sidebar de 236px a partir de 900px.
- * A sidebar usa o verde da marca com texto verdeTinta — nunca branco.
+ * A sidebar é verde escura, como no protótipo: logo centralizado, itens com
+ * ícone e o item ativo em bloco claro.
  */
 export function LayoutSistema() {
   const { usuario, sair } = useAuth();
 
   return (
-    <div className="min-h-screen bg-areia sistema:flex">
-      <aside className="hidden w-sidebar shrink-0 flex-col justify-between bg-verde px-5 py-6 sistema:flex">
+    <div className="area-sistema min-h-screen bg-areia sistema:flex">
+      <aside className="hidden w-sidebar shrink-0 bg-verdeEscuro sistema:block">
+        <div className="sticky top-0 flex h-screen flex-col justify-between px-4 py-7">
         <div>
-          <img
-            src="/marca/logo-preto.svg"
-            alt="Projeto Nativas"
-            role="img"
-            className="h-9 w-auto"
-          />
+          <div className="flex justify-center">
+            <img
+              src="/marca/logo-branco.svg"
+              alt="Projeto Nativas"
+              role="img"
+              className="h-14 w-auto"
+            />
+          </div>
 
-          <nav aria-label="Telas do sistema" className="mt-8 flex flex-col gap-1">
+          <nav aria-label="Telas do sistema" className="mt-10 flex flex-col gap-1">
             {itensDeNavegacao.map((item) => (
               <NavLink
                 key={item.para}
@@ -36,47 +50,71 @@ export function LayoutSistema() {
                 end={item.fim}
                 className={({ isActive }) =>
                   [
-                    "flex min-h-toque items-center rounded-botao px-3 text-16 text-verdeTinta",
-                    isActive ? "bg-verdeTinta/15" : "hover:bg-verdeTinta/10",
+                    "flex min-h-toque items-center gap-3 rounded-botao px-4 text-15 transition-colors",
+                    isActive
+                      ? "bg-verdeClaro text-verdeTinta"
+                      : "text-verdePalido hover:bg-areia/10 hover:text-areia",
                   ].join(" ")
                 }
               >
+                {item.icone}
                 {item.texto}
               </NavLink>
             ))}
           </nav>
         </div>
 
-        <div className="flex flex-col gap-3 text-verdeTinta">
-          <p className="font-mono text-11 uppercase tracking-rotulo">{usuario?.papel}</p>
-          <p className="text-14">{usuario?.email}</p>
-          <button
-            type="button"
-            onClick={sair}
-            className="min-h-toque rounded-botao border border-verdeTinta/30 text-15 text-verdeTinta hover:bg-verdeTinta/10"
-          >
-            Sair
-          </button>
-          <Link to="/" className="text-14 text-verdeTinta underline">
-            Voltar ao portal
-          </Link>
+        <div className="flex flex-col gap-3 border-t border-areia/15 pt-5 text-verdePalido">
+          <div className="flex items-center gap-3 px-1">
+            <span
+              aria-hidden="true"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-areia/15 font-mono text-13 uppercase text-areia"
+            >
+              {usuario?.email?.charAt(0) ?? "?"}
+            </span>
+            <div className="min-w-0">
+              <p className="font-mono text-11 uppercase tracking-rotulo text-verdeClaro">
+                {usuario?.papel}
+              </p>
+              <p className="truncate text-13 text-areia">{usuario?.email}</p>
+            </div>
+          </div>
+          <div className="flex items-center justify-between gap-2 px-1 font-mono text-12">
+            <button
+              type="button"
+              onClick={sair}
+              className="inline-flex min-h-[40px] items-center gap-2 text-areia underline-offset-4 hover:underline"
+            >
+              <IconeSair />
+              Sair
+            </button>
+            <Link to="/" className="min-h-[40px] content-center text-areia underline underline-offset-4">
+              Voltar ao portal
+            </Link>
+          </div>
+        </div>
         </div>
       </aside>
 
       <div className="flex-1 pb-24 sistema:pb-0">
-        <header className="flex items-center justify-between border-b border-borda bg-white px-5 py-4 sistema:hidden">
-          <img src="/marca/logo-verde.svg" alt="Projeto Nativas" role="img" className="h-8 w-auto" />
-          <div className="flex items-center gap-3">
-            <Link to="/" className="text-14 text-verdeEscuro underline">
+        <header className="flex items-center justify-between bg-verdeEscuro px-5 py-3 sistema:hidden">
+          <img src="/marca/logo-branco.svg" alt="Projeto Nativas" role="img" className="h-9 w-auto" />
+          <div className="flex items-center gap-4 font-mono text-12">
+            <Link to="/" className="min-h-toque content-center text-areia underline underline-offset-4">
               Portal
             </Link>
-            <button type="button" onClick={sair} className="text-14 text-verdeEscuro underline">
+            <button
+              type="button"
+              onClick={sair}
+              className="inline-flex min-h-toque items-center gap-1 text-areia"
+            >
+              <IconeSair />
               Sair
             </button>
           </div>
         </header>
 
-        <main className="mx-auto max-w-conteudo px-5 py-6 sistema:py-10">
+        <main className="mx-auto max-w-conteudo px-5 py-6 sistema:px-10 sistema:py-10">
           <Outlet />
         </main>
       </div>
@@ -92,12 +130,24 @@ export function LayoutSistema() {
             end={item.fim}
             className={({ isActive }) =>
               [
-                "flex min-h-toque flex-col items-center justify-center px-1 py-2 text-center font-mono text-11 uppercase tracking-rotulo",
+                "flex min-h-toque flex-col items-center justify-center gap-1 px-1 py-2 text-center font-mono text-[10px] uppercase tracking-rotulo",
                 isActive ? "text-verdeEscuro" : "text-cinza",
               ].join(" ")
             }
           >
-            {item.texto}
+            {({ isActive }) => (
+              <>
+                <span
+                  className={[
+                    "flex h-7 w-11 items-center justify-center rounded-full",
+                    isActive ? "bg-verdeClaro text-verdeTinta" : "",
+                  ].join(" ")}
+                >
+                  {item.icone}
+                </span>
+                {item.texto}
+              </>
+            )}
           </NavLink>
         ))}
       </nav>

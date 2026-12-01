@@ -58,7 +58,7 @@ const config: Config = {
         "30": "30px",
         "32": "32px",
         // Titulos do portal sao fluidos.
-        titulo: "clamp(34px, 4.2vw, 52px)",
+        titulo: "clamp(30px, 3.4vw, 44px)",
         subtitulo: "clamp(24px, 2.6vw, 34px)",
       },
       borderRadius: {
@@ -83,6 +83,16 @@ const config: Config = {
       spacing: {
         sidebar: "236px",
         toque: "48px",
+      },
+      keyframes: {
+        // Carrossel do banner da home: anda metade da faixa, que tem cópias repetidas.
+        carrossel: {
+          from: { transform: "translateX(0)" },
+          to: { transform: "translateX(-50%)" },
+        },
+      },
+      animation: {
+        carrossel: "carrossel 150s linear infinite",
       },
     },
   },

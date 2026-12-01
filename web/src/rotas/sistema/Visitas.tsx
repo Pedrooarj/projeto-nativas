@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { Botao } from "../../componentes/ui/Botao";
 import { Campo } from "../../componentes/ui/Campo";
 import { Modal } from "../../componentes/ui/Modal";
+import { BotaoFiltros } from "../../componentes/ui/BotaoFiltros";
+import { ContagemDeResultados, Paginacao, usePaginacao } from "../../componentes/ui/Paginacao";
+import { Select } from "../../componentes/ui/Select";
 import { Tabela, type Coluna } from "../../componentes/ui/Tabela";
 import { Toast } from "../../componentes/ui/Toast";
 import {
@@ -13,6 +16,18 @@ import {
   type DadosDeVisita,
   type Visita,
 } from "../../lib/api";
+import { normalizar } from "../../lib/texto";
+
+const nomesDosMeses = [
+  "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+  "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+];
+
+/** "2026-03" vira "março de 2026". */
+function rotuloDoMes(anoMes: string) {
+  const [ano, mes] = anoMes.split("-");
+  return `${nomesDosMeses[Number(mes) - 1]} de ${ano}`;
+}
 
 /**
  * Registro das visitas recebidas no viveiro. O contador de visitas do portal
@@ -42,6 +57,8 @@ export function Visitas() {
   const [visitas, setVisitas] = useState<Visita[]>([]);
   const [colaboradores, setColaboradores] = useState<Colaborador[]>([]);
   const [carregando, setCarregando] = useState(true);
+  const [busca, setBusca] = useState("");
+  const [mes, setMes] = useState("");
   const [erroDaLista, setErroDaLista] = useState<string | null>(null);
 
   const [modalAberto, setModalAberto] = useState(false);
@@ -108,6 +125,20 @@ export function Visitas() {
     }
   }
 
+  // A data vem em ISO ("2026-03-14..."), então os 7 primeiros caracteres são o mês.
+  const meses = [...new Set(visitas.map((visita) => visita.data.slice(0, 7)))].sort().reverse();
+  const termo = normalizar(busca.trim());
+  const filtradas = visitas.filter((visita) => {
+    const bateMes = mes === "" || visita.data.startsWith(mes);
+    const bateBusca =
+      termo === "" ||
+      normalizar(visita.instituicao).includes(termo) ||
+      normalizar(visita.observacao ?? "").includes(termo);
+    return bateMes && bateBusca;
+  });
+  const temFiltro = termo !== "" || mes !== "";
+  const paginacao = usePaginacao(filtradas, 10, `${termo}|${mes}`);
+
   const colunas: Coluna<Visita>[] = [
     {
       chave: "data",
@@ -144,8 +175,8 @@ export function Visitas() {
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="rotulo">Sistema do viveiro</p>
-          <h1 className="mt-3 text-30">Visitas</h1>
+          <p className="rotulo">Visitas ao viveiro</p>
+          <h1 className="mt-2 text-32 text-tinta sistema:text-[40px]">Visitas</h1>
           <p className="mt-2 max-w-[60ch] text-15 text-cinza">
             Registro das visitas recebidas no viveiro. Cada registro entra no contador de visitas
             do portal.
@@ -161,16 +192,48 @@ export function Visitas() {
         </p>
       ) : null}
 
-      <div className="mt-8">
+      <div className="mt-8 flex max-w-[720px] items-end gap-3">
+        <div className="min-w-0 flex-1">
+          <Campo
+            id="buscaVisita"
+            rotulo="Buscar"
+            valor={busca}
+            aoMudar={setBusca}
+            placeholder="instituição ou grupo"
+          />
+        </div>
+        <BotaoFiltros ativos={mes ? 1 : 0}>
+          <Select
+            id="filtroMes"
+            rotulo="Mês"
+            valor={mes}
+            aoMudar={setMes}
+            opcoes={meses.map((anoMes) => ({ valor: anoMes, rotulo: rotuloDoMes(anoMes) }))}
+            textoVazio="Todos os meses"
+          />
+        </BotaoFiltros>
+      </div>
+
+      <div className="mt-6">
         {carregando ? (
           <p className="text-15 text-cinza">Carregando visitas...</p>
         ) : (
-          <Tabela
-            colunas={colunas}
-            linhas={visitas}
-            chaveDaLinha={(visita) => visita.id}
-            vazio="Nenhuma visita registrada ainda."
-          />
+          <>
+            <ContagemDeResultados total={filtradas.length} />
+            <div className="mt-3">
+              <Tabela
+                colunas={colunas}
+                linhas={paginacao.itens}
+                chaveDaLinha={(visita) => visita.id}
+                vazio={temFiltro ? "Nenhum registro com esse filtro." : "Nenhuma visita registrada ainda."}
+              />
+            </div>
+            <Paginacao
+              pagina={paginacao.pagina}
+              totalDePaginas={paginacao.totalDePaginas}
+              irPara={paginacao.irPara}
+            />
+          </>
         )}
       </div>
 

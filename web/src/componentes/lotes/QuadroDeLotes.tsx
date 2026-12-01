@@ -78,22 +78,33 @@ export function QuadroDeLotes({ quadro, aoAvancar, aoRegistrarDestino }: Props) 
         aria-label="Quadro de lotes. Deslize para o lado para ver as outras colunas."
         className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sistema:mx-0 sistema:grid sistema:grid-cols-3 sistema:overflow-visible sistema:px-0"
       >
-        {colunas.map((coluna) => (
+        {colunas.map((coluna) => {
+          const final = coluna.chave === "destinoFinal";
+          return (
           <section
             key={coluna.chave}
             data-coluna
             aria-labelledby={`coluna-${coluna.chave}`}
-            className="w-[86%] shrink-0 snap-start sistema:w-auto"
+            className={[
+              "w-[86%] shrink-0 snap-start rounded-folha p-4 sistema:w-auto",
+              final ? "bg-azulTint" : "bg-areiaColuna",
+            ].join(" ")}
           >
-            <header className="flex items-baseline justify-between gap-2">
-              <h3 id={`coluna-${coluna.chave}`} className="text-20">
-                {coluna.titulo}
-              </h3>
-              <span className="font-mono text-13 text-cinza">{coluna.lotes.length}</span>
+            <header className="flex items-start justify-between gap-2">
+              <div>
+                <p className={["font-mono text-11 uppercase tracking-rotulo", final ? "text-azul" : "text-madeira"].join(" ")}>
+                  {coluna.titulo}
+                </p>
+                <h3 id={`coluna-${coluna.chave}`} className={["mt-1 text-18", final ? "text-azul" : "text-tinta"].join(" ")}>
+                  {coluna.descricao}
+                </h3>
+              </div>
+              <span className="rounded-full bg-white px-3 py-1 font-mono text-13 text-tinta">
+                {coluna.lotes.length}
+              </span>
             </header>
-            <p className="mt-1 text-13 text-cinza">{coluna.descricao}</p>
 
-            <ul className="mt-3 flex flex-col gap-3">
+            <ul className="mt-4 flex flex-col gap-3">
               {coluna.lotes.length === 0 ? (
                 <li className="rounded-cartao border border-dashed border-bordaForte bg-white px-4 py-5 text-14 text-cinza">
                   Nenhum lote nesta etapa.
@@ -115,7 +126,8 @@ export function QuadroDeLotes({ quadro, aoAvancar, aoRegistrarDestino }: Props) 
               )}
             </ul>
           </section>
-        ))}
+          );
+        })}
       </div>
 
       <div className="mt-3 flex items-center justify-center gap-2 sistema:hidden" aria-hidden="true">
@@ -151,16 +163,23 @@ function CartaoDoLote({
   return (
     <Card className="flex h-full flex-col justify-between gap-4">
       <div>
-        <p className="font-mono text-17 text-verdeEscuro">{lote.tagUnica}</p>
-        <p className="mt-1 text-15 text-tinta">{lote.especie.nomeComum}</p>
-        <p className="mt-1 text-13 text-cinza">
-          {quantidade} {contagem} · {rotuloRecipiente[lote.tipoRecipiente]}
+        <p
+          className={[
+            "inline-block rounded-campo px-3 py-1 font-mono text-15",
+            destino ? "bg-azulTint text-azul" : "bg-broto text-verdeEscuro",
+          ].join(" ")}
+        >
+          {lote.tagUnica}
         </p>
-        <p className="text-13 text-cinza">{rotuloSetor[lote.setor]}</p>
-
-        {lote.identificacaoFina ? (
-          <p className="mt-1 text-13 text-cinzaMeta">{lote.identificacaoFina}</p>
-        ) : null}
+        <p className="mt-3 font-display text-18 tracking-titulo text-tinta">{lote.especie.nomeComum}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <span className="chip">{rotuloRecipiente[lote.tipoRecipiente]}</span>
+          <span className="chip">{rotuloSetor[lote.setor]}</span>
+          {lote.identificacaoFina ? <span className="chip">{lote.identificacaoFina}</span> : null}
+        </div>
+        <p className="mt-3 text-13 text-cinza">
+          <span className="font-mono text-17 text-tinta">{quantidade}</span> {contagem}
+        </p>
 
         {destino ? (
           <div className="mt-3 border-t border-borda pt-3">
@@ -175,12 +194,12 @@ function CartaoDoLote({
       {aoAvancar || aoRegistrarDestino ? (
         <div className="flex flex-col gap-2">
           {aoAvancar ? (
-            <Botao variante="secundario" larguraTotal onClick={aoAvancar}>
-              Avançar para Etapa 2
+            <Botao larguraTotal onClick={aoAvancar}>
+              Avançar para Etapa 2 →
             </Botao>
           ) : null}
           {aoRegistrarDestino ? (
-            <Botao variante="secundario" larguraTotal onClick={aoRegistrarDestino}>
+            <Botao variante={aoAvancar ? "secundario" : "primario"} larguraTotal onClick={aoRegistrarDestino}>
               Registrar destino
             </Botao>
           ) : null}

@@ -30,7 +30,7 @@ export function CabecalhoPublico({ ativa, voltar }: Props) {
     <header className="sticky top-0 z-40 border-b border-borda bg-areia/95 backdrop-blur">
       <div className="mx-auto flex max-w-conteudo items-center justify-between gap-4 px-5 py-3">
         <Link to="/" className="flex shrink-0 items-center">
-          <img src="/marca/logo-verde.svg" alt="Projeto Nativas" role="img" className="h-9 w-auto" />
+          <img src="/marca/logo-verde.svg" alt="Projeto Nativas" role="img" className="h-12 w-auto" />
         </Link>
 
         <nav aria-label="Seções do portal" className="hidden items-center gap-6 sistema:flex">

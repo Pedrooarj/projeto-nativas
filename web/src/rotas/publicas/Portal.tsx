@@ -328,24 +328,48 @@ function AcervoEmDestaque() {
 }
 
 type LinkDeParceiro = { tipo: "site" | "instagram"; url: string };
-type Parceiro = { nome: string; descricao?: string; logo?: string; links: LinkDeParceiro[] };
+type Parceiro = {
+  nome: string;
+  descricao?: string;
+  logo?: string;
+  /** Foto de perfil redonda (Instagram): ganha contorno para o círculo aparecer no cartão branco. */
+  logoRedondo?: boolean;
+  links: LinkDeParceiro[];
+};
 
 const parceiros: Parceiro[] = [
-  { nome: "Ilha Zero", links: [{ tipo: "instagram", url: "https://www.instagram.com/ilhazero/" }] },
+  {
+    nome: "Ilha Zero",
+    logo: "/parceiros/ilha-zero.png",
+    logoRedondo: true,
+    links: [{ tipo: "instagram", url: "https://www.instagram.com/ilhazero/" }],
+  },
   {
     nome: "DMA",
     descricao: "Diretoria de Meio Ambiente da UFRN",
+    logo: "/parceiros/dma.png",
     links: [{ tipo: "site", url: "https://meioambiente.ufrn.br/infra.html" }],
   },
   {
     nome: "Sabugi Ambiental",
+    logo: "/parceiros/sabugi.png",
     links: [
       { tipo: "site", url: "https://www.sabugiambiental.com.br/" },
       { tipo: "instagram", url: "https://www.instagram.com/sabugiambiental/" },
     ],
   },
-  { nome: "Arboriza Caicó", links: [{ tipo: "instagram", url: "https://www.instagram.com/arborizacaico/" }] },
-  { nome: "Café nos Matos", links: [{ tipo: "instagram", url: "https://www.instagram.com/p/ChKQ95_ORFV/" }] },
+  {
+    nome: "Arboriza Caicó",
+    logo: "/parceiros/arboriza-caico.png",
+    logoRedondo: true,
+    links: [{ tipo: "instagram", url: "https://www.instagram.com/arborizacaico/" }],
+  },
+  {
+    nome: "Café nos Matos",
+    logo: "/parceiros/cafe-nos-matos.png",
+    logoRedondo: true,
+    links: [{ tipo: "instagram", url: "https://www.instagram.com/p/ChKQ95_ORFV/" }],
+  },
   {
     nome: "CERES",
     descricao: "Centro de Ensino Superior do Seridó",
@@ -358,7 +382,13 @@ const parceiros: Parceiro[] = [
     logo: "/parceiros/ufrn-logo.png",
     links: [{ tipo: "site", url: "https://ufrn.br/" }],
   },
-  { nome: "PROEX", descricao: "Pró-Reitoria de Extensão da UFRN", links: [{ tipo: "instagram", url: "https://www.instagram.com/proexufrn/" }] },
+  {
+    nome: "PROEX",
+    descricao: "Pró-Reitoria de Extensão da UFRN",
+    logo: "/parceiros/proex.png",
+    logoRedondo: true,
+    links: [{ tipo: "instagram", url: "https://www.instagram.com/proexufrn/" }],
+  },
 ];
 
 function IconeDoLink({ tipo }: { tipo: LinkDeParceiro["tipo"] }) {
@@ -369,22 +399,7 @@ function rotuloDoLink(parceiro: Parceiro, link: LinkDeParceiro) {
   return `${link.tipo === "instagram" ? "Instagram" : "Site"} de ${parceiro.nome} (abre em nova aba)`;
 }
 
-function ConteudoDoParceiro({ parceiro }: { parceiro: Parceiro }) {
-  return (
-    <>
-      {parceiro.logo ? (
-        <img src={parceiro.logo} alt="" aria-hidden="true" className="h-10 w-auto max-w-[96px] object-contain" />
-      ) : null}
-      <span className="font-display text-16 tracking-titulo text-madeira">{parceiro.nome}</span>
-      {parceiro.descricao ? <span className="text-13 text-cinza">{parceiro.descricao}</span> : null}
-    </>
-  );
-}
-
 function Parceiros() {
-  const classeCartao =
-    "flex h-full min-h-[128px] flex-col items-center justify-center gap-2 rounded-cartao border border-borda bg-white px-4 py-5 text-center";
-
   return (
     <section id="parceiros" className="border-t border-borda">
       <div className="mx-auto max-w-conteudo px-5 py-20">
@@ -392,44 +407,51 @@ function Parceiros() {
         <h2 className="sr-only">Parceiros e apoio</h2>
 
         <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 sistema:grid-cols-4">
-          {parceiros.map((parceiro) =>
-            parceiro.links.length === 1 ? (
-              <li key={parceiro.nome}>
-                <a
-                  href={parceiro.links[0].url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={rotuloDoLink(parceiro, parceiro.links[0])}
-                  className={`${classeCartao} relative transition-colors hover:border-verde`}
-                >
-                  <ConteudoDoParceiro parceiro={parceiro} />
-                  <span className="absolute right-3 top-3 text-verdeEscuro">
-                    <IconeDoLink tipo={parceiro.links[0].tipo} />
-                  </span>
-                </a>
-              </li>
-            ) : (
-              <li key={parceiro.nome}>
-                <div className={classeCartao}>
-                  <ConteudoDoParceiro parceiro={parceiro} />
-                  <div className="mt-1 flex gap-2">
-                    {parceiro.links.map((link) => (
-                      <a
-                        key={link.url}
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={rotuloDoLink(parceiro, link)}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-bordaForte text-verdeEscuro hover:border-verde hover:bg-broto"
-                      >
-                        <IconeDoLink tipo={link.tipo} />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              </li>
-            ),
-          )}
+          {parceiros.map((parceiro) => (
+            <li
+              key={parceiro.nome}
+              className="relative flex h-full min-h-[176px] flex-col items-center justify-start gap-2 rounded-cartao border border-borda bg-white px-4 pb-5 pt-6 text-center transition-colors hover:border-verde"
+            >
+              {/* O cartão inteiro leva ao primeiro link; os ícones no canto levam a cada um. */}
+              <a
+                href={parceiro.links[0].url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={rotuloDoLink(parceiro, parceiro.links[0])}
+                className="absolute inset-0 rounded-cartao"
+              />
+              <div className="flex h-16 w-full items-center justify-center">
+                {parceiro.logo ? (
+                  <img
+                    src={parceiro.logo}
+                    alt=""
+                    aria-hidden="true"
+                    className={
+                      parceiro.logoRedondo
+                        ? "h-16 w-16 rounded-full object-cover ring-1 ring-bordaForte"
+                        : "max-h-16 max-w-[136px] object-contain"
+                    }
+                  />
+                ) : null}
+              </div>
+              <span className="mt-1 font-display text-16 tracking-titulo text-madeira">{parceiro.nome}</span>
+              {parceiro.descricao ? <span className="text-13 text-cinza">{parceiro.descricao}</span> : null}
+              <div className="absolute right-3 top-3 z-10 flex gap-1">
+                {parceiro.links.map((link) => (
+                  <a
+                    key={link.url}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={rotuloDoLink(parceiro, link)}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-full text-verdeEscuro hover:bg-broto"
+                  >
+                    <IconeDoLink tipo={link.tipo} />
+                  </a>
+                ))}
+              </div>
+            </li>
+          ))}
         </ul>
       </div>
     </section>

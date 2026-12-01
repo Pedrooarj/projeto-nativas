@@ -25,7 +25,7 @@ export function LayoutSistema() {
             src="/marca/logo-branco.svg"
             alt="Projeto Nativas"
             role="img"
-            className="h-9 w-auto"
+            className="h-12 w-auto"
           />
 
           <nav aria-label="Telas do sistema" className="mt-8 flex flex-col gap-1">

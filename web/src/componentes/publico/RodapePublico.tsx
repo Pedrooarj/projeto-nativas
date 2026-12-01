@@ -51,7 +51,7 @@ export function RodapePortal() {
     <footer className="bg-verdeTinta text-verdePalido">
       <div className="mx-auto grid max-w-conteudo gap-10 px-5 py-14 sistema:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <img src="/marca/logo-branco.svg" alt="Projeto Nativas" role="img" className="h-10 w-auto" />
+          <img src="/marca/logo-branco.svg" alt="Projeto Nativas" role="img" className="h-14 w-auto" />
           <p className="mt-5 max-w-[40ch] text-15">
             Projeto de extensão universitária do CERES/UFRN, em Caicó. Natureza viva e forte.
           </p>

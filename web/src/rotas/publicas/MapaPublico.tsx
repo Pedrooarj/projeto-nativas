@@ -185,7 +185,9 @@ export function MapaPublico() {
         </p>
       ) : null}
 
-      <div className="relative z-0 mt-6 overflow-hidden rounded-cartao border border-borda">
+      <p className="mt-6 text-13 text-cinza">Clique no mapa para aproximar com a roda do mouse.</p>
+
+      <div className="relative z-0 mt-2 overflow-hidden rounded-cartao border border-borda">
         <MapContainer
           center={CAICO}
           zoom={12}
@@ -197,6 +199,7 @@ export function MapaPublico() {
             url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
 
+          <ZoomAoClicar />
           {pontos ? <EnquadrarPontos pontos={pontos} /> : null}
 
           {pontos?.matrizes.map((matriz) => (
@@ -224,4 +227,27 @@ export function MapaPublico() {
       </div>
     </section>
   );
+}
+
+/**
+ * A roda do mouse rola a página até a pessoa clicar no mapa. Depois do clique,
+ * a roda aproxima e afasta o mapa; ao sair com o mouse, volta a rolar a página.
+ */
+function ZoomAoClicar() {
+  const mapa = useMap();
+
+  useEffect(() => {
+    const ligar = () => mapa.scrollWheelZoom.enable();
+    const desligar = () => mapa.scrollWheelZoom.disable();
+    mapa.on("click", ligar);
+    mapa.on("focus", ligar);
+    mapa.on("mouseout", desligar);
+    return () => {
+      mapa.off("click", ligar);
+      mapa.off("focus", ligar);
+      mapa.off("mouseout", desligar);
+    };
+  }, [mapa]);
+
+  return null;
 }

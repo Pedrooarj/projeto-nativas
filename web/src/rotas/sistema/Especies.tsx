@@ -3,6 +3,7 @@ import { Badge } from "../../componentes/ui/Badge";
 import { Botao } from "../../componentes/ui/Botao";
 import { Campo } from "../../componentes/ui/Campo";
 import { Modal } from "../../componentes/ui/Modal";
+import { BotaoFiltros } from "../../componentes/ui/BotaoFiltros";
 import { ContagemDeResultados, Paginacao, usePaginacao } from "../../componentes/ui/Paginacao";
 import { Select } from "../../componentes/ui/Select";
 import { Tabela, type Coluna } from "../../componentes/ui/Tabela";
@@ -233,22 +234,26 @@ export function Especies() {
         </p>
       ) : null}
 
-      <div className="mt-8 grid max-w-[720px] gap-4 sistema:grid-cols-2">
-        <Campo
-          id="busca"
-          rotulo="Buscar"
-          valor={busca}
-          aoMudar={setBusca}
-          placeholder="nome comum ou científico"
-        />
-        <Select
-          id="filtroFamilia"
-          rotulo="Família"
-          valor={familia}
-          aoMudar={setFamilia}
-          opcoes={familias.map((nome) => ({ valor: nome, rotulo: nome }))}
-          textoVazio="Todas as famílias"
-        />
+      <div className="mt-8 flex max-w-[720px] items-end gap-3">
+        <div className="min-w-0 flex-1">
+          <Campo
+            id="busca"
+            rotulo="Buscar"
+            valor={busca}
+            aoMudar={setBusca}
+            placeholder="nome comum ou científico"
+          />
+        </div>
+        <BotaoFiltros ativos={familia ? 1 : 0}>
+          <Select
+            id="filtroFamilia"
+            rotulo="Família"
+            valor={familia}
+            aoMudar={setFamilia}
+            opcoes={familias.map((nome) => ({ valor: nome, rotulo: nome }))}
+            textoVazio="Todas as famílias"
+          />
+        </BotaoFiltros>
       </div>
 
       {erroDaLista ? (

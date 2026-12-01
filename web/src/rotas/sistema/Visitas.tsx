@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Botao } from "../../componentes/ui/Botao";
 import { Campo } from "../../componentes/ui/Campo";
 import { Modal } from "../../componentes/ui/Modal";
+import { BotaoFiltros } from "../../componentes/ui/BotaoFiltros";
 import { ContagemDeResultados, Paginacao, usePaginacao } from "../../componentes/ui/Paginacao";
 import { Select } from "../../componentes/ui/Select";
 import { Tabela, type Coluna } from "../../componentes/ui/Tabela";
@@ -191,22 +192,26 @@ export function Visitas() {
         </p>
       ) : null}
 
-      <div className="mt-8 grid max-w-[720px] gap-4 sistema:grid-cols-2">
-        <Campo
-          id="buscaVisita"
-          rotulo="Buscar"
-          valor={busca}
-          aoMudar={setBusca}
-          placeholder="instituição ou grupo"
-        />
-        <Select
-          id="filtroMes"
-          rotulo="Mês"
-          valor={mes}
-          aoMudar={setMes}
-          opcoes={meses.map((anoMes) => ({ valor: anoMes, rotulo: rotuloDoMes(anoMes) }))}
-          textoVazio="Todos os meses"
-        />
+      <div className="mt-8 flex max-w-[720px] items-end gap-3">
+        <div className="min-w-0 flex-1">
+          <Campo
+            id="buscaVisita"
+            rotulo="Buscar"
+            valor={busca}
+            aoMudar={setBusca}
+            placeholder="instituição ou grupo"
+          />
+        </div>
+        <BotaoFiltros ativos={mes ? 1 : 0}>
+          <Select
+            id="filtroMes"
+            rotulo="Mês"
+            valor={mes}
+            aoMudar={setMes}
+            opcoes={meses.map((anoMes) => ({ valor: anoMes, rotulo: rotuloDoMes(anoMes) }))}
+            textoVazio="Todos os meses"
+          />
+        </BotaoFiltros>
       </div>
 
       <div className="mt-6">

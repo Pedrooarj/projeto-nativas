@@ -104,8 +104,6 @@ export function Lotes() {
   const [loteEmTransicao, setLoteEmTransicao] = useState<LoteDoQuadro | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [modalAberto, setModalAberto] = useState(false);
-  const [busca, setBusca] = useState("");
-  const [filtroSetor, setFiltroSetor] = useState("");
   const [verTodosFinalizados, setVerTodosFinalizados] = useState(false);
 
   function carregarQuadro() {
@@ -206,33 +204,15 @@ export function Lotes() {
 
   const coletaEscolhida = coletas.find((coleta) => coleta.id === formulario.coletaId);
 
-  // Filtro no cliente: a rota do quadro devolve todos os lotes.
-  const termo = busca.trim().toLowerCase();
-  const passaNoFiltro = (lote: LoteDoQuadro) =>
-    (!termo ||
-      lote.tagUnica.toLowerCase().includes(termo) ||
-      lote.especie.nomeComum.toLowerCase().includes(termo) ||
-      lote.especie.nomeCientifico.toLowerCase().includes(termo)) &&
-    (!filtroSetor || lote.setor === filtroSetor);
+  // A coluna de finalizados mostra os mais recentes e abre o resto num botão.
   const LIMITE_FINALIZADOS = 6;
-  const finalizadosFiltrados = quadro ? quadro.destinoFinal.filter(passaNoFiltro) : [];
-  const quadroFiltrado: Quadro | null = quadro
+  const finalizados = quadro ? quadro.destinoFinal : [];
+  const quadroVisivel: Quadro | null = quadro
     ? {
-        etapa1: quadro.etapa1.filter(passaNoFiltro),
-        etapa2: quadro.etapa2.filter(passaNoFiltro),
-        destinoFinal: verTodosFinalizados
-          ? finalizadosFiltrados
-          : finalizadosFiltrados.slice(0, LIMITE_FINALIZADOS),
+        ...quadro,
+        destinoFinal: verTodosFinalizados ? finalizados : finalizados.slice(0, LIMITE_FINALIZADOS),
       }
     : null;
-  const totalFiltrado = quadroFiltrado
-    ? quadroFiltrado.etapa1.length + quadroFiltrado.etapa2.length + finalizadosFiltrados.length
-    : 0;
-  const setoresNoQuadro = quadro
-    ? Array.from(
-        new Set([...quadro.etapa1, ...quadro.etapa2, ...quadro.destinoFinal].map((lote) => lote.setor)),
-      )
-    : [];
 
   return (
     <div>
@@ -260,43 +240,6 @@ export function Lotes() {
           Avançar a etapa é sempre um botão explícito. O lote nunca volta de etapa.
         </p>
 
-        <div className="mt-4 flex flex-col gap-3 sistema:flex-row sistema:items-end">
-          <div className="sistema:w-[320px]">
-            <label htmlFor="buscaLote" className="rotulo">
-              Buscar
-            </label>
-            <input
-              id="buscaLote"
-              type="search"
-              value={busca}
-              onChange={(evento) => setBusca(evento.target.value)}
-              placeholder="Etiqueta ou espécie"
-              className={classeDoSelect}
-            />
-          </div>
-          <div className="sistema:w-[220px]">
-            <label htmlFor="filtroSetor" className="rotulo">
-              Setor
-            </label>
-            <select
-              id="filtroSetor"
-              value={filtroSetor}
-              onChange={(evento) => setFiltroSetor(evento.target.value)}
-              className={classeDoSelect}
-            >
-              <option value="">Todos os setores</option>
-              {setoresNoQuadro.map((setor) => (
-                <option key={setor} value={setor}>
-                  {rotuloSetor[setor]}
-                </option>
-              ))}
-            </select>
-          </div>
-          <p className="text-14 text-cinza sistema:pb-3">
-            {totalFiltrado} {totalFiltrado === 1 ? "lote" : "lotes"}
-          </p>
-        </div>
-
         <div className="mt-4">
           {erroDoQuadro ? (
             <p role="alert" className="mb-4 rounded-campo bg-madeiraTint px-4 py-3 text-15 text-madeira">
@@ -304,9 +247,9 @@ export function Lotes() {
             </p>
           ) : null}
 
-          {quadroFiltrado ? (
+          {quadroVisivel ? (
             <QuadroDeLotes
-              quadro={quadroFiltrado}
+              quadro={quadroVisivel}
               aoAvancar={aoAvancarLote}
               aoRegistrarDestino={setLoteParaDestino}
             />
@@ -316,12 +259,12 @@ export function Lotes() {
             </p>
           )}
 
-          {finalizadosFiltrados.length > LIMITE_FINALIZADOS ? (
+          {finalizados.length > LIMITE_FINALIZADOS ? (
             <div className="mt-4">
               <Botao variante="secundario" onClick={() => setVerTodosFinalizados((atual) => !atual)}>
                 {verTodosFinalizados
                   ? "Mostrar menos lotes finalizados"
-                  : `Ver todos os ${finalizadosFiltrados.length} lotes finalizados`}
+                  : `Ver todos os ${finalizados.length} lotes finalizados`}
               </Botao>
             </div>
           ) : null}

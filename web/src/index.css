@@ -153,3 +153,24 @@
   letter-spacing: 0.08em;
   color: #7a4b27;
 }
+
+/* Barra de rolagem na cor da marca (Chrome, Edge, Safari e Firefox). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #7b982c transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background-color: #7b982c;
+  border-radius: 999px;
+  border: 2px solid #f8f5ec;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #3f4f17;
+}

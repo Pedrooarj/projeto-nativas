@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Botao } from "../../componentes/ui/Botao";
 import { Campo } from "../../componentes/ui/Campo";
 import { Modal } from "../../componentes/ui/Modal";
+import { BotaoFiltros } from "../../componentes/ui/BotaoFiltros";
 import { ContagemDeResultados, Paginacao, usePaginacao } from "../../componentes/ui/Paginacao";
 import { normalizar } from "../../lib/texto";
 import { Toast } from "../../componentes/ui/Toast";
@@ -233,14 +234,17 @@ export function Sementes() {
         <Botao onClick={abrirNova}>+ Registrar coleta</Botao>
       </div>
 
-      <div className="mt-8 grid gap-4 sistema:grid-cols-3">
-        <Campo
-          id="buscaSemente"
-          rotulo="Buscar espécie"
-          valor={busca}
-          aoMudar={setBusca}
-          placeholder="nome comum ou científico"
-        />
+      <div className="mt-8 flex items-end gap-3">
+        <div className="min-w-0 flex-1 sistema:max-w-[480px]">
+          <Campo
+            id="buscaSemente"
+            rotulo="Buscar espécie"
+            valor={busca}
+            aoMudar={setBusca}
+            placeholder="nome comum ou científico"
+          />
+        </div>
+        <BotaoFiltros ativos={(filtroEspecieId ? 1 : 0) + (filtroSaldo !== "todas" ? 1 : 0)}>
         <div className="flex flex-col gap-2">
           <label htmlFor="filtroEspecie" className="rotulo">
             Filtrar por espécie
@@ -274,6 +278,7 @@ export function Sementes() {
             <option value="sem">Sem saldo</option>
           </select>
         </div>
+        </BotaoFiltros>
       </div>
 
       {erroDaLista ? (

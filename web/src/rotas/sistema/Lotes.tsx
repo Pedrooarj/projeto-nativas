@@ -3,6 +3,7 @@ import { ModalTransicao } from "../../componentes/lotes/ModalTransicao";
 import { QuadroDeLotes } from "../../componentes/lotes/QuadroDeLotes";
 import { Botao } from "../../componentes/ui/Botao";
 import { Campo } from "../../componentes/ui/Campo";
+import { Modal } from "../../componentes/ui/Modal";
 import { Toast } from "../../componentes/ui/Toast";
 import { ModalDestino } from "../../componentes/lotes/ModalDestino";
 import {
@@ -102,6 +103,10 @@ export function Lotes() {
   const [erroDoQuadro, setErroDoQuadro] = useState<string | null>(null);
   const [loteEmTransicao, setLoteEmTransicao] = useState<LoteDoQuadro | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [modalAberto, setModalAberto] = useState(false);
+  const [busca, setBusca] = useState("");
+  const [filtroSetor, setFiltroSetor] = useState("");
+  const [verTodosFinalizados, setVerTodosFinalizados] = useState(false);
 
   function carregarQuadro() {
     buscarQuadro()
@@ -130,6 +135,11 @@ export function Lotes() {
     setLoteParaDestino(null);
     setConfirmacaoDeDestino({ lote: loteAtualizado, tipo });
     carregarQuadro();
+  }
+
+  function abrirNovoLote() {
+    registrarOutro();
+    setModalAberto(true);
   }
 
   function registrarOutro() {
@@ -196,15 +206,46 @@ export function Lotes() {
 
   const coletaEscolhida = coletas.find((coleta) => coleta.id === formulario.coletaId);
 
+  // Filtro no cliente: a rota do quadro devolve todos os lotes.
+  const termo = busca.trim().toLowerCase();
+  const passaNoFiltro = (lote: LoteDoQuadro) =>
+    (!termo ||
+      lote.tagUnica.toLowerCase().includes(termo) ||
+      lote.especie.nomeComum.toLowerCase().includes(termo) ||
+      lote.especie.nomeCientifico.toLowerCase().includes(termo)) &&
+    (!filtroSetor || lote.setor === filtroSetor);
+  const LIMITE_FINALIZADOS = 6;
+  const finalizadosFiltrados = quadro ? quadro.destinoFinal.filter(passaNoFiltro) : [];
+  const quadroFiltrado: Quadro | null = quadro
+    ? {
+        etapa1: quadro.etapa1.filter(passaNoFiltro),
+        etapa2: quadro.etapa2.filter(passaNoFiltro),
+        destinoFinal: verTodosFinalizados
+          ? finalizadosFiltrados
+          : finalizadosFiltrados.slice(0, LIMITE_FINALIZADOS),
+      }
+    : null;
+  const totalFiltrado = quadroFiltrado
+    ? quadroFiltrado.etapa1.length + quadroFiltrado.etapa2.length + finalizadosFiltrados.length
+    : 0;
+  const setoresNoQuadro = quadro
+    ? Array.from(
+        new Set([...quadro.etapa1, ...quadro.etapa2, ...quadro.destinoFinal].map((lote) => lote.setor)),
+      )
+    : [];
+
   return (
     <div>
-      <div>
-        <p className="rotulo">Quadro do viveiro</p>
-        <h1 className="mt-2 text-32 text-tinta sistema:text-[40px]">Lotes</h1>
-        <p className="mt-2 max-w-[60ch] text-15 text-cinza">
-          Acompanhe os lotes que estão no viveiro e registre o destino final de cada um. Para
-          começar um lote novo, escolha a coleta de origem.
-        </p>
+      <div className="flex flex-col gap-4 sistema:flex-row sistema:items-end sistema:justify-between">
+        <div>
+          <p className="rotulo">Quadro do viveiro</p>
+          <h1 className="mt-2 text-32 text-tinta sistema:text-[40px]">Lotes</h1>
+          <p className="mt-2 max-w-[60ch] text-15 text-cinza">
+            Acompanhe os lotes que estão no viveiro e registre o destino final de cada um.
+          </p>
+        </div>
+
+        <Botao onClick={abrirNovoLote}>+ Novo lote</Botao>
       </div>
 
       {erroDaLista ? (
@@ -219,6 +260,43 @@ export function Lotes() {
           Avançar a etapa é sempre um botão explícito. O lote nunca volta de etapa.
         </p>
 
+        <div className="mt-4 flex flex-col gap-3 sistema:flex-row sistema:items-end">
+          <div className="sistema:w-[320px]">
+            <label htmlFor="buscaLote" className="rotulo">
+              Buscar
+            </label>
+            <input
+              id="buscaLote"
+              type="search"
+              value={busca}
+              onChange={(evento) => setBusca(evento.target.value)}
+              placeholder="Etiqueta ou espécie"
+              className={classeDoSelect}
+            />
+          </div>
+          <div className="sistema:w-[220px]">
+            <label htmlFor="filtroSetor" className="rotulo">
+              Setor
+            </label>
+            <select
+              id="filtroSetor"
+              value={filtroSetor}
+              onChange={(evento) => setFiltroSetor(evento.target.value)}
+              className={classeDoSelect}
+            >
+              <option value="">Todos os setores</option>
+              {setoresNoQuadro.map((setor) => (
+                <option key={setor} value={setor}>
+                  {rotuloSetor[setor]}
+                </option>
+              ))}
+            </select>
+          </div>
+          <p className="text-14 text-cinza sistema:pb-3">
+            {totalFiltrado} {totalFiltrado === 1 ? "lote" : "lotes"}
+          </p>
+        </div>
+
         <div className="mt-4">
           {erroDoQuadro ? (
             <p role="alert" className="mb-4 rounded-campo bg-madeiraTint px-4 py-3 text-15 text-madeira">
@@ -226,9 +304,9 @@ export function Lotes() {
             </p>
           ) : null}
 
-          {quadro ? (
+          {quadroFiltrado ? (
             <QuadroDeLotes
-              quadro={quadro}
+              quadro={quadroFiltrado}
               aoAvancar={aoAvancarLote}
               aoRegistrarDestino={setLoteParaDestino}
             />
@@ -237,6 +315,16 @@ export function Lotes() {
               Carregando o quadro...
             </p>
           )}
+
+          {finalizadosFiltrados.length > LIMITE_FINALIZADOS ? (
+            <div className="mt-4">
+              <Botao variante="secundario" onClick={() => setVerTodosFinalizados((atual) => !atual)}>
+                {verTodosFinalizados
+                  ? "Mostrar menos lotes finalizados"
+                  : `Ver todos os ${finalizadosFiltrados.length} lotes finalizados`}
+              </Botao>
+            </div>
+          ) : null}
         </div>
       </section>
 
@@ -248,16 +336,13 @@ export function Lotes() {
         />
       ) : null}
 
-      <div className="mt-10 max-w-[520px]">
-        <p className="rotulo">Novo lote</p>
-        <h2 className="mt-2 text-24">Cadastrar lote</h2>
-        <p className="mt-2 text-15 text-cinza">
+      <Modal aberto={modalAberto} titulo="Cadastrar lote" aoFechar={() => setModalAberto(false)}>
+        <p className="text-15 text-cinza">
           Ao salvar, o sistema gera a etiqueta que vai na plaqueta da bandeja.
         </p>
-      </div>
 
       {confirmacao ? (
-        <div role="status" className="mt-8 max-w-[560px] text-center">
+        <div role="status" className="mt-6 text-center">
           <p className="rotulo">Lote criado</p>
           <p className="mt-2 font-mono text-[72px] leading-none tracking-tight text-verdeEscuro sistema:text-[96px]">
             {confirmacao.tagUnica}
@@ -288,7 +373,7 @@ export function Lotes() {
           </div>
         </div>
       ) : (
-        <form onSubmit={salvar} className="mt-8 flex max-w-[520px] flex-col gap-5">
+        <form onSubmit={salvar} className="mt-6 flex flex-col gap-5">
           <div>
             <label htmlFor="coletaId" className="text-15 text-cinza">
               Coleta de origem
@@ -472,6 +557,7 @@ export function Lotes() {
           </Botao>
         </form>
       )}
+      </Modal>
 
       {loteEmTransicao ? (
         <ModalTransicao

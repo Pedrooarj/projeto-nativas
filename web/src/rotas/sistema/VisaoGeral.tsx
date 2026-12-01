@@ -30,12 +30,6 @@ export function VisaoGeral() {
     { rotulo: "Visitas recebidas", valor: metricas?.visitasRecebidas, nota: "visitas registradas no sistema" },
   ];
 
-  const atalhos = [
-    { para: "/sistema/coletas", texto: "Registrar coleta" },
-    { para: "/sistema/lotes", texto: "Ver o quadro de lotes" },
-    { para: "/sistema/visitas", texto: "Registrar visita" },
-  ];
-
   return (
     <div>
       <p className="rotulo">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
@@ -87,20 +81,6 @@ export function VisaoGeral() {
         </ul>
       )}
 
-      <h2 className="mt-10 text-18">Atalhos</h2>
-      <ul className="mt-4 grid gap-3 sistema:grid-cols-3">
-        {atalhos.map((atalho) => (
-          <li key={atalho.para}>
-            <Link
-              to={atalho.para}
-              className="flex min-h-toque items-center justify-between rounded-cartao border border-borda bg-white px-5 py-4 text-16 text-verdeEscuro hover:border-verde"
-            >
-              {atalho.texto}
-              <span aria-hidden="true">&rarr;</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

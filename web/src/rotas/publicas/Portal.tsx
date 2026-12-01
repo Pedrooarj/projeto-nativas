@@ -10,6 +10,7 @@ import {
 import { CabecalhoPublico } from "../../componentes/publico/CabecalhoPublico";
 import { LinkExterno, linkCeres, linkUfrn, RodapePortal } from "../../componentes/publico/RodapePublico";
 import { IconeFoto, IconeGlobo, IconeInstagram } from "../../componentes/publico/Icones";
+import { NumeroAnimado } from "../../componentes/publico/NumeroAnimado";
 import { MapaPublico } from "./MapaPublico";
 
 export function Portal() {
@@ -36,13 +37,25 @@ const SOL_CLARO = "brightness-0 invert";
 function Inicio() {
   return (
     <section id="inicio" className="relative overflow-hidden bg-verdeTinta">
-      {/* Fundo: mosaico de fotos das ações do projeto (Instagram @nativasceres) sob uma
-          camada verde, para o título continuar legível. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-60 grayscale-[30%]"
-        style={{ backgroundImage: "url(/fotos/acoes-mosaico.jpg)" }}
-      />
+      {/* Fundo: carrossel com o mosaico de fotos das ações do projeto (Instagram
+          @nativasceres) sob uma camada verde, para o título continuar legível. A faixa
+          tem quatro cópias e anda metade da largura por volta, então o fim de uma volta
+          é idêntico ao começo e a tela larga nunca vê a borda. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60 grayscale-[30%]">
+        <div
+          data-carrossel
+          className="flex h-full w-max motion-safe:animate-carrossel"
+        >
+          {[0, 1, 2, 3].map((copia) => (
+            <img
+              key={copia}
+              src="/fotos/acoes-mosaico.jpg"
+              alt=""
+              className="h-full w-auto max-w-none shrink-0 object-cover"
+            />
+          ))}
+        </div>
+      </div>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-gradient-to-r from-verdeTinta via-verdeEscuro/90 to-verdeEscuro/60"
@@ -250,7 +263,7 @@ function Contadores() {
           {itens.map((item) => (
             <div key={item.rotulo} className="flex flex-col border-t border-verdeClaro/40 pt-5">
               <dd className="order-1 font-display text-[40px] font-extrabold leading-none tracking-tituloForte text-verdeClaro sistema:text-[64px]">
-                {item.valor === undefined ? "..." : item.valor.toLocaleString("pt-BR")}
+                {item.valor === undefined ? "..." : <NumeroAnimado valor={item.valor} />}
               </dd>
               <dt className="order-2 mt-3 text-15 text-areia">{item.rotulo}</dt>
             </div>

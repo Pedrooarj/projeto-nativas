@@ -84,6 +84,16 @@ const config: Config = {
         sidebar: "236px",
         toque: "48px",
       },
+      keyframes: {
+        // Carrossel do banner da home: anda metade da faixa, que tem cópias repetidas.
+        carrossel: {
+          from: { transform: "translateX(0)" },
+          to: { transform: "translateX(-50%)" },
+        },
+      },
+      animation: {
+        carrossel: "carrossel 150s linear infinite",
+      },
     },
   },
   plugins: [],

@@ -4,23 +4,23 @@
 Implantações até o corte: 0 | releases: 0 | tags: 0
 
 ### Projeto inteiro
-Merges na main: 27 em 11,0 semanas = 2,45 por semana | dias com merge: 12
-Lead time (1º commit até merge): n=27 | mediana 1,2 dias | média 2,5 dias | mín 2 min | máx 11,5 dias
-Cycle time (abertura do PR até merge): n=27 | mediana 17,1 h | média 2,4 dias | mín 1 min | máx 11,5 dias
-CI na main: 32 execuções | incidentes (failure, timed_out, startup_failure): 0 | taxa 0,0%
+Merges na main: 29 em 11,0 semanas = 2,63 por semana | dias com merge: 12
+Lead time (1º commit até merge): n=29 | mediana 9,3 h | média 2,3 dias | mín 2 min | máx 11,5 dias
+Cycle time (abertura do PR até merge): n=29 | mediana 8,9 h | média 2,2 dias | mín 1 min | máx 11,5 dias
+CI na main: 34 execuções | incidentes (failure, timed_out, startup_failure): 0 | taxa 0,0%
 Recuperação da main após incidente: n=0 | sem dado
 
 ### Sprint 2 (desde 2026-11-01)
-Merges na main: 11 em 4,3 semanas = 2,57 por semana | dias com merge: 4
-Lead time (1º commit até merge): n=11 | mediana 4,6 dias | média 3,2 dias | mín 1,5 h | máx 7,0 dias
-Cycle time (abertura do PR até merge): n=11 | mediana 4,6 dias | média 3,1 dias | mín 9 min | máx 7,0 dias
-CI na main: 11 execuções | incidentes (failure, timed_out, startup_failure): 0 | taxa 0,0%
+Merges na main: 13 em 4,3 semanas = 3,03 por semana | dias com merge: 4
+Lead time (1º commit até merge): n=13 | mediana 1,7 dias | média 2,7 dias | mín 1,2 h | máx 7,0 dias
+Cycle time (abertura do PR até merge): n=13 | mediana 1,1 dias | média 2,6 dias | mín 9 min | máx 7,0 dias
+CI na main: 13 execuções | incidentes (failure, timed_out, startup_failure): 0 | taxa 0,0%
 Recuperação da main após incidente: n=0 | sem dado
 
 ### CI
-Execuções na main: 32 | sucesso 32 | incidente 0 | cancelada 0 | com nova tentativa 0
-Execuções em PR: 40 | sucesso 39 | incidente 1 | cancelada 0
-PRs mesclados com título de correção: 1 de 27 (#48)
+Execuções na main: 34 | sucesso 34 | incidente 0 | cancelada 0 | com nova tentativa 0
+Execuções em PR: 55 | sucesso 53 | incidente 2 | cancelada 0
+PRs mesclados com título de correção: 1 de 29 (#48)
 
 ## PRs mesclados, um por linha
 PR | autor | dia do merge | lead time | cycle time | fila de revisão | revisão até merge
@@ -51,22 +51,26 @@ PR | autor | dia do merge | lead time | cycle time | fila de revisão | revisão
 #57 | ChisSilva | 2026-11-30 | 1,7 dias | 1,1 dias | 23,8 h | 1,7 h
 #59 | levyingx | 2026-11-30 | 4,0 h | 3,6 h | 20 min | 3,3 h
 #58 | levyingx | 2026-11-30 | 4,6 h | 4,5 h | 1,1 h | 3,4 h
+#61 | Pedrooarj | 2026-11-30 | 1,3 h | 1,3 h | 1,3 h | 0 min
+#63 | Pedrooarj | 2026-11-30 | 1,2 h | 1,1 h | 33 min | 32 min
 
 ## Fluxo de valor (PRs mesclados, projeto inteiro)
 Espera (issue criada até 1º commit): n=14 | mediana 35,1 dias | média 41,6 dias | mín 4 min | máx 81,6 dias
-Desenvolvimento (1º commit até abrir PR): n=27 | mediana 3 min | média 1,7 h | mín 0 min | máx 16,0 h
-Fila de revisão (pronto para revisão até 1ª revisão humana): n=24 | mediana 23 min | média 1,2 dias | mín 0 min | máx 6,8 dias
-Revisão até merge: n=24 | mediana 1,4 h | média 11,6 h | mín 0 min | máx 4,7 dias
+Desenvolvimento (1º commit até abrir PR): n=29 | mediana 3 min | média 1,6 h | mín 0 min | máx 16,0 h
+Fila de revisão (pronto para revisão até 1ª revisão humana): n=26 | mediana 29 min | média 1,2 dias | mín 0 min | máx 6,8 dias
+Revisão até merge: n=26 | mediana 1,1 h | média 10,7 h | mín 0 min | máx 4,7 dias
 PRs mesclados sem revisão humana registrada: #22, #24, #25
 
 ## PRs abertos na data de corte
-WIP em revisão (abertos e prontos): 0 (limite do acordo: 2)
+#60 | pronto | aberto há 3,4 h | sem revisão humana | sem aprovação | test: PR de prova, quebra um teste de propósito (NÃO MESCLAR)
+#62 | rascunho | aberto há 3,3 h | sem revisão humana | sem aprovação | ci(docker): compose de homologação (portal e API no mesmo endereço)
+WIP em revisão (abertos e prontos): 1 (limite do acordo: 2)
 
 ## Prazo de 24 h, PRs prontos abertos desde 2026-11-01
-Prontos: #49, #50, #51, #52, #53, #54, #55, #56, #57, #58, #59
-1ª revisão humana em até 24 h: 8 (#52, #53, #54, #55, #56, #57, #58, #59)
+Prontos: #49, #50, #51, #52, #53, #54, #55, #56, #57, #58, #59, #60, #61, #63
+1ª revisão humana em até 24 h: 10 (#52, #53, #54, #55, #56, #57, #58, #59, #61, #63)
 Fora das 24 h: 3 (#49, #50, #51)
-Ainda dentro das 24 h: 0 (nenhum)
+Ainda dentro das 24 h: 1 (#60)
 #49: fila desde 2026-11-18T17:21:23.000Z | revisado em 2,0 dias
 #50: fila desde 2026-11-18T17:26:21.000Z | revisado em 5,1 dias
 #51: fila desde 2026-11-18T17:27:22.000Z | revisado em 4,9 dias
@@ -78,12 +82,15 @@ Ainda dentro das 24 h: 0 (nenhum)
 #57: fila desde 2026-11-29T18:54:16.000Z | revisado em 23,8 h
 #58: fila desde 2026-11-30T18:49:19.000Z | revisado em 1,1 h
 #59: fila desde 2026-11-30T19:37:26.000Z | revisado em 20 min
+#60: fila desde 2026-11-30T23:33:14.000Z | sem revisão há 3,4 h
+#61: fila desde 2026-11-30T23:37:35.000Z | revisado em 1,3 h
+#63: fila desde 2026-12-01T00:20:40.000Z | revisado em 33 min
 
 ## Issues abertas na data de corte
 2: #13, #23
 
 ## Commits sem merge por pessoa, Sprint 2 (todas as branches do GitHub, pela API)
-Pedrooarj: 18
+Pedrooarj: 36
 ChisSilva: 11
 levyingx: 5
 

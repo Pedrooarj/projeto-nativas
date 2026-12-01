@@ -77,7 +77,7 @@ atacado na sprint (seção 4), porque a API parada travava as telas de Levy e Ch
 | **Período** | 23 a 30/11 (uma semana) |
 | **Métrica-alvo** | % dos PRs prontos com a primeira revisão em até 24 h (a mesma que mostrou o gargalo). Alvo: 100%, mediana da fila abaixo de 24 h |
 | **Antes** (01 a 22/11) | **0 de 3** em até 24 h; fila mediana de **4,9 dias** (#49, #50, #51) |
-| **Depois** (23 a 30/11) | **8 de 8** em até 24 h; fila mediana de **10 min** (#52 a #59; maior espera, #57, com 23,8 h) |
+| **Depois** (23 a 30/11) | **10 de 10** em até 24 h; fila mediana de **16 min** (#52 a #59, #61 e #63; maior espera, #57, com 23,8 h) |
 | **Resultado** | Alvo atingido. Ressalva: a semana depois da mudança é a última da sprint, quando todos estavam focados na entrega, então parte do efeito pode ser o prazo e não a mudança |
 
 ### Próxima melhoria, para o gargalo 1

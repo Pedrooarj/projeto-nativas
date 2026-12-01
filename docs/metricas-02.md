@@ -2,7 +2,7 @@
 
 **Período:** Sprint 2, de 01/11 a 30/11/2026, com o projeto inteiro (desde 10/09) ao lado para comparação.
 **Corte da medição:** 30/11/2026 23:59 (horário de Brasília). **Fonte:** API do GitHub, pelo `gh`.
-**Saída completa do comando, no corte:** [`metricas/saida-2026-11-30.txt`](metricas/saida-2026-11-30.txt).
+**Saída completa do comando (rodado às 22h30 de 30/11, com o corte no prazo):** [`metricas/saida-2026-11-30.txt`](metricas/saida-2026-11-30.txt).
 
 ## 1. O que é uma implantação neste projeto
 
@@ -39,13 +39,13 @@ se o comando for rodado com corte posterior.
 
 | Métrica | Definição usada | Sprint 2 | Projeto inteiro |
 |---|---|---|---|
-| Frequência de implantação | Merges na `main` por semana | **11 merges em 4,3 semanas = 2,6 por semana**, em 4 dias distintos | 27 merges em 11 semanas = 2,5 por semana, em 12 dias |
-| Tempo de espera da mudança (lead time) | Do primeiro commit do PR até o merge | **mediana 4,6 dias**, média 3,2 dias, de 1,5 h a 7,0 dias (n = 11) | mediana 1,2 dia, média 2,5 dias, de 2 min a 11,5 dias (n = 27) |
-| Taxa de falha de mudança | Execuções do CI na `main` que falharam (`failure`, `timed_out`, `startup_failure`) | **0 de 11 = 0%** | 0 de 32 = 0% |
+| Frequência de implantação | Merges na `main` por semana | **13 merges em 4,3 semanas = 3,0 por semana**, em 4 dias distintos | 29 merges em 11 semanas = 2,6 por semana, em 12 dias |
+| Tempo de espera da mudança (lead time) | Do primeiro commit do PR até o merge | **mediana 1,7 dia**, média 2,7 dias, de 1,2 h a 7,0 dias (n = 13) | mediana 9,3 h, média 2,3 dias, de 2 min a 11,5 dias (n = 29) |
+| Taxa de falha de mudança | Execuções do CI na `main` que falharam (`failure`, `timed_out`, `startup_failure`) | **0 de 13 = 0%** | 0 de 34 = 0% |
 | Tempo de recuperação | Do primeiro incidente na `main` até o próximo CI verde | **sem dado: nenhum incidente** | sem dado |
 
 Indicador complementar (taxa de retrabalho): PRs mesclados cujo objetivo era corrigir um merge
-anterior. Na Sprint 2, **0 de 11**. No projeto inteiro, 1 de 27 (#48, que corrigiu o link do vídeo
+anterior. Na Sprint 2, **0 de 13**. No projeto inteiro, 1 de 29 (#48, que corrigiu o link do vídeo
 no README).
 
 ## 4. A distribuição, não só a média
@@ -62,7 +62,7 @@ no README).
 | 19/10 a 15/11 | 0 | quatro semanas sem merge (prova da disciplina e adiamento da sprint) |
 | 16 a 22/11 | 1 | #49 |
 | 23 a 29/11 | 7 | #50 a #56 |
-| 30/11 | 3 | #57, #58, #59 |
+| 30/11 | 5 | #57, #58, #59, #61, #63 |
 
 **Lead time por PR da Sprint 2** (primeiro commit até o merge)
 
@@ -79,21 +79,24 @@ no README).
 | #57 visitas ao viveiro | Chistian | 1,7 dia | 23,8 h | 1,7 h |
 | #59 quadro e transição de lotes | Levy | 4,0 h | 20 min | 3,3 h |
 | #58 destino final do lote | Levy | 4,6 h | 1,1 h | 3,4 h |
+| #61 documentação da entrega | Pedro | 1,3 h | 1,3 h | 0 min |
+| #63 visual do protótipo | Pedro | 1,2 h | 33 min | 32 min |
 
 ## 5. Interpretação
 
 **O que os números dizem**
-- **A entrega foi concentrada no fim.** 10 dos 11 merges da Sprint 2 aconteceram nos últimos 8
+- **A entrega foi concentrada no fim.** 12 dos 13 merges da Sprint 2 aconteceram nos últimos 8
   dias (23 a 30/11), e 4 semanas seguidas (19/10 a 15/11) não tiveram nenhum merge. A média de 2,6
-  merges por semana esconde esse padrão: por semana, a Sprint 2 teve 0, 0, 1, 7 e 3 merges.
+  merges por semana esconde esse padrão: por semana, a Sprint 2 teve 0, 0, 1, 7 e 5 merges.
 - **O lead time alto da sprint veio da fila de revisão, não do desenvolvimento.** Os PRs #49, #50 e
   #51 ficaram prontos em 18/11 e esperaram de 2 a 5 dias pela primeira revisão. Sem essa espera, o
   lead time deles cairia para horas. Depois da cobrança diária a partir de 23/11, todos os PRs
   seguintes tiveram a primeira revisão em menos de 24 h (ver [fluxo-de-valor.md](fluxo-de-valor.md)).
 - **As histórias da equipe tiveram lead time curto depois do primeiro commit** (4 a 41 h para #56 a
   #59), mas começaram tarde: o primeiro commit de cada uma foi entre 23 e 30/11.
-- **A `main` nunca quebrou.** 32 de 32 execuções do CI na `main` passaram. A única falha do CI em PR
-  no período é esperada: o PR de prova [#60](https://github.com/Pedrooarj/projeto-nativas/pull/60),
+- **A `main` nunca quebrou.** 34 de 34 execuções do CI na `main` passaram. Duas execuções em PR
+  falharam e não chegaram à `main`: a do #58 num estado intermediário da resolução de conflito,
+  corrigida antes do merge, e a do PR de prova [#60](https://github.com/Pedrooarj/projeto-nativas/pull/60),
   que quebra um teste de propósito e fica bloqueado.
 
 **O que os números não dizem**
@@ -101,7 +104,7 @@ no README).
   por isso o tempo de recuperação fica sem valor, em vez de zero.
 - O lead time começa no primeiro commit. Trabalho local antes dele não aparece, e o tempo que a
   história passou no backlog também não (esse tempo está no mapa do fluxo).
-- Com n = 11, uma semana atípica muda a mediana. Os números descrevem esta equipe neste semestre,
+- Com n = 13, uma semana atípica muda a mediana. Os números descrevem esta equipe neste semestre,
   não uma tendência.
 
 ## 6. O que mudaria a leitura

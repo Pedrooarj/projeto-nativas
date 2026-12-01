@@ -203,7 +203,7 @@ Checklist da disciplina ([RUBRICAS.md](https://github.com/fmarquesfilho/processo
 - [x] CI verde com lint, testes e build em todo push e PR ([.github/workflows/ci.yml](.github/workflows/ci.yml)); `main` protegida com PR, 1 aprovação e os checks obrigatórios, valendo para administradores. Prova do bloqueio: PR [#60](https://github.com/Pedrooarj/projeto-nativas/pull/60), que quebra um teste de propósito e não pode ser mesclado
 - [x] Dockerfile da API e do portal e [docker-compose.yml](docker-compose.yml) com health checks e `depends_on: service_healthy`: `docker compose up` sobe do zero
 - [x] Métricas DORA em [docs/metricas-02.md](docs/metricas-02.md): definição de implantação, 4 métricas com os comandos, o período, a distribuição e a interpretação
-- [x] Fluxo de valor em [docs/fluxo-de-valor.md](docs/fluxo-de-valor.md): diagrama, tempos por etapa de 4 itens com a fonte, eficiência de fluxo, 2 gargalos com número e a melhoria testada (0 de 3 → 8 de 8 PRs revisados em até 24 h)
+- [x] Fluxo de valor em [docs/fluxo-de-valor.md](docs/fluxo-de-valor.md): diagrama, tempos por etapa de 4 itens com a fonte, eficiência de fluxo, 2 gargalos com número e a melhoria testada (0 de 3 → 10 de 10 PRs revisados em até 24 h)
 - [x] MVP de ponta a ponta; este README roda o projeto em menos de 10 minutos; licença [MIT](LICENSE) ([escolha em docs/licenca.md](docs/licenca.md))
 - [x] [docs/retrospectiva-02.md](docs/retrospectiva-02.md) com as ações da retrospectiva 01 conferidas, a evolução com dados e o uso de IA avaliado
 - [ ] Vídeo de 5 minutos, roteiro em [docs/roteiro-video-sprint-2.md](docs/roteiro-video-sprint-2.md)

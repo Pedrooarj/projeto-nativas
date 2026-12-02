@@ -74,21 +74,14 @@ function Inicio() {
           Projeto Nativas · CERES/UFRN · Caicó, RN
         </p>
 
-        <h1
-          aria-label="Natureza viva e forte"
-          className="mt-6 font-display text-[clamp(48px,11vw,116px)] font-extrabold uppercase leading-[0.9] tracking-tituloForte text-areia"
-        >
-          <span aria-hidden="true" className="block">Natureza</span>
-          <span aria-hidden="true" className="block">Viva e</span>
-          <span aria-hidden="true" className="flex items-center">
-            F
-            <img
-              src="/marca/el-05.svg"
-              alt=""
-              className={`mx-[0.02em] inline-block h-[0.86em] w-[0.86em] ${SOL_CLARO}`}
-            />
-            rte
-          </span>
+        {/* O slogan é o vetor oficial da marca, não texto: com a fonte de fallback
+            (Unbounded) o desenho das letras, o E em especial, fugia da marca. */}
+        <h1 className="mt-6">
+          <img
+            src="/marca/slogan-branco.svg"
+            alt="Natureza viva e forte"
+            className="block h-auto w-[clamp(240px,40vw,520px)]"
+          />
         </h1>
 
         <p className="mt-8 max-w-[32ch] text-18 text-verdePalido sistema:text-[22px]">
@@ -361,25 +354,49 @@ type Parceiro = {
   links: LinkDeParceiro[];
 };
 
+// A ordem desta lista é a ordem pedida pela coordenação (2026-12-01).
+// Sem logo oficial em mãos (EMCM e DGC/CERES), o cartão mostra o nome em texto.
 const parceiros: Parceiro[] = [
   {
-    nome: "Ilha Zero",
-    logo: "/parceiros/ilha-zero.png",
-    logoRedondo: true,
-    links: [{ tipo: "instagram", url: "https://www.instagram.com/ilhazero/" }],
+    nome: "UFRN",
+    descricao: "Universidade Federal do Rio Grande do Norte",
+    logo: "/parceiros/ufrn-logo.png",
+    links: [{ tipo: "site", url: "https://ufrn.br/" }],
   },
   {
-    nome: "DMA",
+    nome: "PROEX",
+    descricao: "Pró-Reitoria de Extensão da UFRN",
+    logo: "/parceiros/proex.png",
+    logoRedondo: true,
+    links: [{ tipo: "instagram", url: "https://www.instagram.com/proexufrn/" }],
+  },
+  {
+    nome: "CERES",
+    descricao: "Centro de Ensino Superior do Seridó",
+    logo: "/parceiros/ufrn-ceres.webp",
+    links: [{ tipo: "site", url: "https://www.ceres.ufrn.br/" }],
+  },
+  {
+    nome: "EMCM",
+    descricao: "Escola Multicampi de Ciências Médicas",
+    links: [{ tipo: "site", url: "https://emcm.ufrn.br/" }],
+  },
+  {
+    nome: "DMA Infra",
     descricao: "Diretoria de Meio Ambiente da UFRN",
     logo: "/parceiros/dma.png",
     links: [{ tipo: "site", url: "https://meioambiente.ufrn.br/infra.html" }],
   },
   {
-    nome: "Sabugi Ambiental",
-    logo: "/parceiros/sabugi.png",
-    links: [
-      { tipo: "site", url: "https://www.sabugiambiental.com.br/" },
-    ],
+    nome: "DGC/CERES",
+    descricao: "Departamento de Geografia do CERES",
+    links: [{ tipo: "site", url: "https://sigaa.ufrn.br/sigaa/public/departamento/portal.jsf?id=234" }],
+  },
+  {
+    nome: "LEG",
+    descricao: "Laboratório de Ensino de Geografia do CERES",
+    logo: "/parceiros/leg-ceres.webp",
+    links: [],
   },
   {
     nome: "Arboriza Caicó",
@@ -394,23 +411,9 @@ const parceiros: Parceiro[] = [
     links: [{ tipo: "instagram", url: "https://www.instagram.com/p/ChKQ95_ORFV/" }],
   },
   {
-    nome: "CERES",
-    descricao: "Centro de Ensino Superior do Seridó",
-    logo: "/parceiros/ufrn-brasao.png",
-    links: [{ tipo: "site", url: "https://www.ceres.ufrn.br/" }],
-  },
-  {
-    nome: "UFRN",
-    descricao: "Universidade Federal do Rio Grande do Norte",
-    logo: "/parceiros/ufrn-logo.png",
-    links: [{ tipo: "site", url: "https://ufrn.br/" }],
-  },
-  {
-    nome: "PROEX",
-    descricao: "Pró-Reitoria de Extensão da UFRN",
-    logo: "/parceiros/proex.png",
-    logoRedondo: true,
-    links: [{ tipo: "instagram", url: "https://www.instagram.com/proexufrn/" }],
+    nome: "Sabugi Ambiental",
+    logo: "/parceiros/sabugi.png",
+    links: [{ tipo: "site", url: "https://www.sabugiambiental.com.br/" }],
   },
 ];
 
@@ -433,16 +436,21 @@ function Parceiros() {
           {parceiros.map((parceiro) => (
             <li
               key={parceiro.nome}
-              className="relative flex h-full min-h-[160px] flex-col items-center justify-center gap-3 rounded-cartao border border-borda bg-white px-4 py-6 text-center transition-colors hover:border-verde"
+              data-parceiro={parceiro.nome}
+              className={`relative flex h-full min-h-[160px] flex-col items-center justify-center gap-3 rounded-cartao border border-borda bg-white px-4 py-6 text-center transition-colors ${
+                parceiro.links.length > 0 ? "hover:border-verde" : ""
+              }`}
             >
               {/* O cartão inteiro leva ao primeiro link; os ícones no canto levam a cada um. */}
-              <a
-                href={parceiro.links[0].url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={rotuloDoLink(parceiro, parceiro.links[0])}
-                className="absolute inset-0 rounded-cartao"
-              />
+              {parceiro.links.length > 0 ? (
+                <a
+                  href={parceiro.links[0].url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={rotuloDoLink(parceiro, parceiro.links[0])}
+                  className="absolute inset-0 rounded-cartao"
+                />
+              ) : null}
               <div className="flex h-16 w-full items-center justify-center">
                 {parceiro.logo ? (
                   <img
@@ -455,7 +463,9 @@ function Parceiros() {
                         : "max-h-16 max-w-[136px] object-contain"
                     }
                   />
-                ) : null}
+                ) : (
+                  <span className="max-w-[24ch] text-14 leading-snug text-verdeEscuro">{parceiro.descricao}</span>
+                )}
               </div>
               <span className="font-display text-16 tracking-titulo text-madeira">{parceiro.nome}</span>
               <div className="absolute right-3 top-3 z-10 flex gap-1">
